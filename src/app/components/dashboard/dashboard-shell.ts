@@ -38,11 +38,8 @@ export class DashboardShell implements OnInit {
     readonly languageService: LanguageService, private readonly appearance: AppearanceService) {}
 
   ngOnInit(): void {
-    this.appearance.apply({ tema: 'claro', unidades: 'metric' });
+    this.appearance.load();
     this.loadNotifications();
-    this.api.getVisualPreferences().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: preferences => { this.appearance.apply(preferences); this.cdr.markForCheck(); },
-    });
     this.router.events.pipe(
       filter((event) => event instanceof NavigationStart),
       takeUntilDestroyed(this.destroyRef),

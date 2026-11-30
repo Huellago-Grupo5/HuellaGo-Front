@@ -1,15 +1,14 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { catchError, finalize, forkJoin, of, timeout } from 'rxjs';
 import { DashboardSummary } from '../../models/onboarding.model';
-import { AvanceReto, Reto, RetoColectivo, RetoParticipacion } from '../../models/reto.model';
+import { Reto, RetoColectivo, RetoParticipacion } from '../../models/reto.model';
 import { OnboardingService } from '../../services/onboarding.service';
 import { RetosService } from '../../services/retos.service';
-import { AuthTokenService } from '../../services/auth-token.service';
 
 type RetosTab = 'disponible' | 'activo' | 'completado' | 'colectivos';
 
 interface CompletedInSession {
-  reto: Reto;
+  reto: Reto | null;
   participacion: RetoParticipacion;
 }
 
@@ -21,14 +20,11 @@ interface CompletedInSession {
 })
 export class Challenges implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly tokenStorage = inject(AuthTokenService);
-  private readonly inMemoryProgressKeys = new Map<string, string>();
   tab: RetosTab = 'disponible';
   retos: Reto[] = [];
   participaciones: RetoParticipacion[] = [];
   colectivos: RetoColectivo[] = [];
   completedRetos: CompletedInSession[] = [];
-  advances: AvanceReto[] = [];
   summary: DashboardSummary | null = null;
   loading = true;
   availableError = '';
@@ -64,22 +60,16 @@ export class Challenges implements OnInit {
       this.collectiveError = this.api.errorMessage(error, 'No se pudieron cargar los retos colectivos.');
       return of([] as RetoColectivo[]);
     }));
-    const completed$ = this.api.listCompleted().pipe(timeout({ first: 20000 }), catchError((error: unknown) => {
-      this.errorMessage = this.api.errorMessage(error, 'No se pudieron cargar tus retos completados.');
-      return of([] as RetoParticipacion[]);
-    }));
+    const personal$ = this.api.listAvailable('PERSONALIZADO').pipe(timeout({ first: 20000 }), catchError(() => of([] as Reto[])));
     const summary$ = this.onboarding.getDashboard().pipe(timeout({ first: 20000 }), catchError(() => of(null)));
-    forkJoin({ retos: available$, participaciones: active$, colectivos: collective$, completed: completed$, summary: summary$ }).pipe(finalize(() => {
+    forkJoin({ retos: available$, personal: personal$, participaciones: active$, colectivos: collective$, summary: summary$ }).pipe(finalize(() => {
       this.loading = false;
       this.cdr.markForCheck();
-    })).subscribe(({ retos, participaciones, colectivos, completed, summary }) => {
-      this.retos = retos;
+    })).subscribe(({ retos, personal, participaciones, colectivos, summary }) => {
+      this.retos = [...new Map([...retos, ...personal].map((reto) => [reto.id, reto])).values()];
       this.participaciones = participaciones;
       this.colectivos = colectivos;
       this.summary = summary;
-      this.completedRetos = completed.flatMap((participacion) => participacion.reto
-        ? [{ reto: participacion.reto, participacion }]
-        : []);
       this.cdr.markForCheck();
     });
   }
@@ -96,14 +86,14 @@ export class Challenges implements OnInit {
 
   get availableRetos(): Reto[] {
     const activeIds = new Set(this.participaciones.map((item) => item.retoId));
-    const completedIds = new Set(this.completedRetos.map((item) => item.reto.id));
+    const completedIds = new Set(this.completedRetos.map((item) => item.participacion.retoId));
     return this.sortRetos(this.retos.filter((reto) => !activeIds.has(reto.id) && !completedIds.has(reto.id)
       && this.matchesSearch(reto.titulo, reto.descripcion)));
   }
 
   get activeIndividuals(): Array<{ reto: Reto; participacion: RetoParticipacion }> {
     const items = this.participaciones.flatMap((participacion) => {
-      const reto = participacion.reto ?? this.retos.find((item) => item.id === participacion.retoId);
+      const reto = this.retos.find((item) => item.id === participacion.retoId);
       return reto && participacion.estado.toLowerCase() === 'activo' && this.matchesSearch(reto.titulo, reto.descripcion)
         ? [{ reto, participacion }] : [];
     });
@@ -119,8 +109,13 @@ export class Challenges implements OnInit {
   }
 
   get unlinkedActiveCount(): number {
-    const visibleIds = new Set([...this.activeIndividuals.map((item) => item.participacion.id), ...this.activeCollectives.map((item) => item.participacion.id)]);
-    return this.participaciones.filter((participacion) => participacion.estado.toLowerCase() === 'activo' && !visibleIds.has(participacion.id)).length;
+    return this.unlinkedActive.length;
+  }
+
+  get unlinkedActive(): RetoParticipacion[] {
+    return this.participaciones.filter((item) => item.estado.toLowerCase() === 'activo'
+      && !this.retos.some((reto) => reto.id === item.retoId)
+      && !this.colectivos.some((reto) => reto.retoId === item.retoId));
   }
 
   get visibleCollectives(): RetoColectivo[] {
@@ -165,7 +160,6 @@ export class Challenges implements OnInit {
     this.selectedCollective = null;
     this.selectedParticipation = participation;
     this.errorMessage = '';
-    this.loadAdvances(participation, false);
   }
 
   openCollective(reto: RetoColectivo, participation: RetoParticipacion | null = null): void {
@@ -173,14 +167,19 @@ export class Challenges implements OnInit {
     this.selectedReto = null;
     this.selectedParticipation = participation;
     this.errorMessage = '';
-    this.loadAdvances(participation, true);
+  }
+
+  openUnlinked(participation: RetoParticipacion): void {
+    this.selectedReto = null;
+    this.selectedCollective = null;
+    this.selectedParticipation = participation;
+    this.errorMessage = '';
   }
 
   closeDetails(): void {
     this.selectedReto = null;
     this.selectedCollective = null;
     this.selectedParticipation = null;
-    this.advances = [];
   }
 
   acceptReto(reto: Reto): void {
@@ -199,61 +198,31 @@ export class Challenges implements OnInit {
     });
   }
 
-  updateProgress(requestData: { participation: RetoParticipacion; quantity: number; collective: boolean }): void {
-    const { participation, quantity, collective } = requestData;
-    if (!Number.isFinite(quantity) || quantity <= 0) {
-      this.errorMessage = 'Ingresa una cantidad mayor que cero.';
+  updateProgress(requestData: { participation: RetoParticipacion; progress: number; collective: boolean }): void {
+    const { participation, progress, collective } = requestData;
+    if (!Number.isFinite(progress) || progress < 0 || progress > 100) {
+      this.errorMessage = 'El progreso debe estar entre 0 y 100.';
       return;
     }
-    // Reuse the same idempotency key if the response was lost and the user retries,
-    // including after a page refresh. Remove it only after a confirmed success.
-    const requestFingerprint = `${this.tokenStorage.getUserId() ?? 'unknown'}:${collective ? 'collective' : 'individual'}:${participation.id}:${quantity}`;
-    const storageKey = `huellago.pending-progress.${requestFingerprint}`;
-    const requestKey = this.getProgressRequestKey(storageKey);
     const request = collective
-      ? this.api.recordCollectiveProgress(participation.id, quantity, requestKey)
-      : this.api.recordProgress(participation.id, quantity, requestKey);
+      ? this.api.recordCollectiveProgress(participation.id, progress)
+      : this.api.recordProgress(participation.id, progress);
     this.runAction(request, 'No se pudo actualizar el progreso.', (updated) => {
-      this.removeProgressRequestKey(storageKey);
       this.selectedParticipation = updated;
       this.replaceParticipation(updated);
       this.notice = 'Tu progreso se guardó.';
-      this.loadAdvances(updated, collective);
     });
   }
 
-  private getProgressRequestKey(storageKey: string): string {
-    const inMemory = this.inMemoryProgressKeys.get(storageKey);
-    if (inMemory) return inMemory;
-    try {
-      const existing = sessionStorage.getItem(storageKey);
-      if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) {
-        this.inMemoryProgressKeys.set(storageKey, existing);
-        return existing;
-      }
-    } catch {
-      // Continue with an in-memory key when storage is unavailable.
-    }
-    const created = crypto.randomUUID();
-    this.inMemoryProgressKeys.set(storageKey, created);
-    try { sessionStorage.setItem(storageKey, created); } catch { /* Storage can be disabled by the browser. */ }
-    return created;
-  }
-
-  private removeProgressRequestKey(storageKey: string): void {
-    this.inMemoryProgressKeys.delete(storageKey);
-    try { sessionStorage.removeItem(storageKey); } catch { /* No persistent entry to clear. */ }
-  }
-
   completeReto(): void {
-    if (!this.selectedReto || !this.selectedParticipation || this.progressPercent(this.selectedParticipation.progreso) < 100) return;
+    if (this.selectedCollective || !this.selectedParticipation || this.progressPercent(this.selectedParticipation.progreso) < 100) return;
     const reto = this.selectedReto;
     this.runAction(this.api.complete(this.selectedParticipation.id), 'No se pudo completar el reto.', (participation) => {
       this.participaciones = this.participaciones.filter((item) => item.id !== participation.id);
+      this.completedRetos = [{ reto, participacion: participation }, ...this.completedRetos];
       this.closeDetails();
-      const points = reto.puntosRecompensa ?? 0;
-      this.notice = points > 0 ? `¡Reto completado! Ganaste ${points} EcoPuntos.` : '¡Reto completado!';
-      this.onboarding.getDashboard().subscribe({ next: (summary) => { this.summary = summary; this.cdr.markForCheck(); } });
+      const points = reto?.puntosRecompensa;
+      this.notice = points != null && points > 0 ? `¡Reto completado! Ganaste ${points} EcoPuntos.` : '¡Reto completado!';
       this.loadData();
     });
   }
@@ -276,18 +245,6 @@ export class Challenges implements OnInit {
 
   private replaceParticipation(updated: RetoParticipacion): void {
     this.participaciones = this.participaciones.map((item) => item.id === updated.id ? updated : item);
-  }
-
-  private loadAdvances(participation: RetoParticipacion | null, collective: boolean): void {
-    this.advances = [];
-    if (!participation) return;
-    const request = collective
-      ? this.api.listCollectiveProgress(participation.id)
-      : this.api.listProgress(participation.id);
-    request.pipe(timeout({ first: 20000 })).subscribe({
-      next: (advances) => { this.advances = advances; this.cdr.markForCheck(); },
-      error: () => { this.errorMessage = 'No se pudo cargar el historial de avances.'; this.cdr.markForCheck(); },
-    });
   }
 
   private matchesSearch(title: string, description: string): boolean {

@@ -20,18 +20,17 @@ export class Institutions implements OnInit {
   error = '';
   message = '';
   draft: InstitutionCreate = { tipo: 'UNIVERSIDAD', nombre: '', pais: '', identificadorFiscal: '', correoContacto: '' };
-  campaign: InstitutionalCampaignDraft = { nombre: '', objetivo: '', fechaInicio: '', fechaFin: '', metaCantidad: 1, unidadMedida: 'acciones' };
+  campaign: InstitutionalCampaignDraft = { nombre: '', objetivo: '', fechaInicio: '', fechaFin: '' };
   group: Pick<InstitutionalGroup, 'tipo' | 'nombre'> = { tipo: 'EQUIPO', nombre: '' };
   constructor(private readonly api: InstitutionsService, private readonly i18n: TranslocoService) {}
   ngOnInit(): void { this.load(); }
   get selected(): InstitutionLink | undefined { return this.links.find(x => x.id === this.selectedId); }
   get isAdmin(): boolean { return this.selected?.rol === 'ADMIN_INSTITUCIONAL'; }
   load(): void {
-    this.loading = true; this.error = '';
-    this.api.mine().pipe(finalize(() => { this.loading = false; this.cdr.markForCheck(); })).subscribe({
-      next: links => { this.links = links; this.selectedId = this.selectedId && links.some(x => x.id === this.selectedId) ? this.selectedId : links.find(x => x.rol === 'ADMIN_INSTITUCIONAL')?.id ?? links[0]?.id ?? null; if (this.isAdmin) this.loadAdminData(); this.cdr.markForCheck(); },
-      error: () => { this.error = this.i18n.translate('institutions.loadError'); this.cdr.markForCheck(); },
-    });
+    // There is no GET /instituciones/me contract. Keep verified registrations from this visit only.
+    this.loading = false;
+    this.error = this.i18n.translate('institutions.membershipUnavailable');
+    this.cdr.markForCheck();
   }
   select(id: number): void { this.selectedId = id; this.dashboard = this.ranking = null; this.campaigns = []; if (this.isAdmin) this.loadAdminData(); }
   create(): void {
@@ -53,11 +52,11 @@ export class Institutions implements OnInit {
   }
   createCampaign(): void {
     if (!this.selectedId || !this.isAdmin || this.saving) return;
-    if (!this.campaign.nombre.trim() || !this.campaign.objetivo.trim() || !this.campaign.fechaInicio || !this.campaign.fechaFin || this.campaign.fechaFin < this.campaign.fechaInicio || this.campaign.metaCantidad <= 0 || !this.campaign.unidadMedida.trim()) {
+    if (!this.campaign.nombre.trim() || !this.campaign.objetivo.trim() || !this.campaign.fechaInicio || !this.campaign.fechaFin || this.campaign.fechaFin < this.campaign.fechaInicio) {
       this.error = this.i18n.translate('institutions.campaignValidation'); return;
     }
     this.saving = true; this.error = '';
-    this.api.createCampaign(this.selectedId, { ...this.campaign, nombre: this.campaign.nombre.trim(), objetivo: this.campaign.objetivo.trim(), unidadMedida: this.campaign.unidadMedida.trim() })
+    this.api.createCampaign(this.selectedId, { ...this.campaign, nombre: this.campaign.nombre.trim(), objetivo: this.campaign.objetivo.trim() })
       .pipe(finalize(() => { this.saving = false; this.cdr.markForCheck(); }))
       .subscribe({ next: () => { this.message = this.i18n.translate('institutions.campaignCreated'); this.loadAdminData(); }, error: e => { this.error = e?.error?.mensaje ?? this.i18n.translate('institutions.campaignError'); this.cdr.markForCheck(); } });
   }

@@ -4,11 +4,13 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Dashboard } from '../../components/dashboard/dashboard';
+import { AirQuality } from '../../components/dashboard/air-quality';
 import { DashboardShell } from '../../components/dashboard/dashboard-shell';
 import { PendingSection } from '../../components/dashboard/pending-section';
 import { Footprint } from '../../components/footprint/footprint';
 import { Habits } from '../../components/habits/habits';
 import { Challenges } from '../../components/challenges/challenges';
+import { SustainablePoints } from '../../components/challenges/sustainable-points';
 import { ChallengeDetail } from '../../components/challenges/challenge-detail';
 import { CollectiveChallenges } from '../../components/challenges/collective-challenges';
 import { Recomendaciones } from '../../components/recomendaciones/recomendaciones';
@@ -35,6 +37,6 @@ const routes: Routes = [{ path: '', component: DashboardShell, children: [
 @NgModule({
   declarations: [Dashboard, DashboardShell, PendingSection, Footprint, Habits, Challenges,
     ChallengeDetail, CollectiveChallenges, Recomendaciones, Ranking, Insignias, Profile, Institutions],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, RouterModule.forChild(routes)],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, AirQuality, SustainablePoints, RouterModule.forChild(routes)],
 })
 export class CustomerModule {}

@@ -10,8 +10,6 @@ export interface Reto {
   categoriaId: number | null;
   categoriaNombre: string | null;
   clasificacion?: string | null;
-  metaCantidad: number;
-  unidadMedida: string;
 }
 
 export interface RetoParticipacion {
@@ -20,10 +18,8 @@ export interface RetoParticipacion {
   retoId: number;
   estado: string;
   progreso: number;
-  cantidadAcumulada: number;
   fechaAceptacion: string | null;
   fechaCompletado: string | null;
-  reto?: Reto;
   insigniasDesbloqueadas?: Array<{ id: number; nombre: string }>;
 }
 
@@ -36,12 +32,4 @@ export interface RetoColectivo {
   progresoColectivo: number;
   estado: string;
   fechaCierre: string | null;
-  metaCantidad: number;
-  unidadMedida: string;
-}
-
-export interface AvanceReto {
-  id: number;
-  cantidad: number;
-  registradoEn: string;
 }

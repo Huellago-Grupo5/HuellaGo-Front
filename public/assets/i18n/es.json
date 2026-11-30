@@ -95,7 +95,7 @@
     "edit": "Editar información personal",
     "editHelp": "Nombre, apellidos y correo",
     "changePassword": "Cambiar contraseña",
-    "changePasswordHelp": "Verificaremos primero tu contraseña actual",
+    "changePasswordHelp": "Recibe un enlace de restablecimiento por correo",
     "badges": "Mis logros e insignias",
     "badgesHelp": "Consulta tus reconocimientos",
     "history": "Historial de impacto",
@@ -140,8 +140,16 @@
     "unitsHelp": "Elige cómo mostrar distancias y pesos.",
     "metric": "Métrico (km, kg)",
     "imperial": "Imperial (mi, lb)",
-    "visualSaved": "Preferencias guardadas.",
-    "visualSaveError": "No se pudieron guardar las preferencias."
+    "visualSaved": "Preferencias guardadas en este navegador.",
+    "visualSaveError": "No se pudieron guardar las preferencias en este navegador.",
+    "account": "Mi cuenta",
+    "detailsUnavailable": "Tu nombre y apellidos no están disponibles en esta sesión. Puedes introducirlos al editar tus datos.",
+    "enterCompleteName": "Introduce nombre y apellidos completos para actualizar tus datos.",
+    "settingsUnavailable": "Algunas preferencias no se pudieron cargar; puedes seguir viendo tu cuenta.",
+    "resetHelp": "Te enviaremos un enlace al correo de esta cuenta para restablecer tu contraseña.",
+    "sendReset": "Enviar enlace de restablecimiento",
+    "resetRequested": "Si la cuenta existe y el correo está configurado, recibirás un enlace de restablecimiento.",
+    "resetError": "No se pudo solicitar el restablecimiento. Inténtalo de nuevo."
   },
   "dashboard": {
     "eyebrow": "Resumen personal",
@@ -276,7 +284,9 @@
     "noCompleted": "Todavía no tienes retos completados",
     "noCompletedHelp": "Cuando completes un reto aparecerá aquí y se conservará en tu cuenta.",
     "search": "Buscar retos…",
-    "tabs": "Categorías de retos"
+    "tabs": "Categorías de retos",
+    "completedHistoryUnavailable": "El total de retos completados procede de tu cuenta. El historial detallado no está disponible; aquí solo aparecen los retos que completes durante esta visita a Retos.",
+    "unnamedActive": "Algunas participaciones activas no incluyen los datos del reto. Puedes actualizar su progreso usando el identificador mostrado."
   },
   "challengeDetail": {
     "points": "EcoPuntos",
@@ -293,7 +303,7 @@
     "processing": "Procesando…",
     "accept": "Aceptar reto",
     "saving": "Guardando…",
-    "register": "Registrar avance",
+    "register": "Guardar progreso",
     "complete": "Completar y recibir EcoPuntos",
     "history": "Historial de avances",
     "noAdvances": "Aún no hay avances registrados.",
@@ -309,7 +319,11 @@
     "yourProgress": "Tu progreso",
     "joinForProgress": "Únete para registrar tu avance.",
     "join": "Unirme al reto",
-    "collectiveSum": "El avance colectivo se calcula con la suma cuantitativa de los participantes. No genera EcoPuntos individuales."
+    "collectiveSum": "El avance colectivo es el promedio porcentual de los participantes. No genera EcoPuntos individuales.",
+    "setPercent": "Progreso total (0 a 100)",
+    "historyUnavailable": "El servicio no ofrece un historial detallado de cambios de progreso.",
+    "unknownTitle": "Reto",
+    "unknownDescription": "La participación está activa, pero el servicio no incluye los datos descriptivos de este reto."
   },
   "collective": {
     "title": "Retos de la comunidad",
@@ -324,7 +338,8 @@
     "emptyHelp": "El backend no devolvió retos colectivos vigentes para tu usuario.",
     "activity": "Actividad de la comunidad",
     "activityHelp": "La API actual entrega participantes y progreso agregado por reto, pero no un feed de actividad individual.",
-    "summary": "{{challenges}} retos colectivos · {{participations}} participaciones reportadas"
+    "summary": "{{challenges}} retos colectivos · {{participations}} participaciones reportadas",
+    "percentProgress": "Tu avance: {{progress}}%"
   },
   "recommendations": {
     "title": "Recomendaciones IA",
@@ -403,6 +418,7 @@
     "refresh": "Actualizar",
     "retry": "Reintentar",
     "progressWarning": "Se mantienen visibles tus insignias y el progreso de EcoPuntos.",
+    "challengeProgressUnavailable": "El historial de retos completados no está disponible para calcular el avance de insignias por categoría.",
     "loading": "Cargando tus logros…",
     "badges": "Insignias",
     "achievements": "Logros",
@@ -592,7 +608,7 @@
     "title": "Administración institucional",
     "intro": "Paneles agregados para instituciones y sus administradores.",
     "mine": "Tus instituciones",
-    "empty": "Aún no tienes afiliaciones registradas.",
+    "empty": "No se pueden consultar tus afiliaciones actuales desde esta pantalla.",
     "select": "Selecciona una institución",
     "role": "Rol confirmado",
     "panel": "Panel institucional",
@@ -615,6 +631,7 @@
     "loading": "Cargando instituciones…",
     "retry": "Reintentar",
     "loadError": "No se pudieron recuperar tus instituciones. Intenta nuevamente.",
+    "membershipUnavailable": "El servicio no ofrece una consulta de tus instituciones. Puedes registrar una nueva institución, pero las afiliaciones existentes requieren soporte adicional.",
     "createError": "No se pudo registrar la institución.",
     "created": "Institución registrada. Tu rol administrativo se confirmó desde el backend.",
     "createValidation": "Revisa nombre, país (2 letras), identificador fiscal y correo de contacto.",
@@ -626,7 +643,7 @@
     "campaignEnd": "Fecha de fin",
     "campaignTarget": "Meta cuantitativa",
     "campaignUnit": "Unidad de medida",
-    "campaignValidation": "Completa los campos y verifica que la meta sea positiva y el fin no sea anterior al inicio.",
+    "campaignValidation": "Completa los campos y verifica que el fin no sea anterior al inicio.",
     "campaignCreated": "Campaña creada.",
     "campaignError": "No se pudo crear la campaña.",
     "report": "Reporte ambiental agregado",
@@ -656,5 +673,11 @@
     "inviteCreated": "Código de invitación creado.",
     "inviteError": "No se pudo procesar la invitación.",
     "joined": "Afiliación registrada."
+  },
+  "ambient": {
+    "manual": "Introducir coordenadas manualmente", "latitude": "Latitud", "longitude": "Longitud", "consult": "Consultar", "refresh": "Actualizar", "locating": "Solicitando ubicación…", "unavailable": "No disponible", "source": "Fuente", "yes": "Sí", "no": "No",
+    "error": {"unsupported": "Este navegador no admite geolocalización. Introduce las coordenadas manualmente.", "locationDenied": "Permiso de ubicación denegado. Puedes introducir las coordenadas manualmente.", "locationUnavailable": "No se pudo determinar tu ubicación. Introduce las coordenadas manualmente.", "locationTimeout": "Se agotó el tiempo para obtener tu ubicación.", "invalidCoordinates": "Introduce una latitud entre -90 y 90 y una longitud entre -180 y 180.", "invalidParameters": "Los parámetros de consulta no son válidos.", "authenticationRequired": "Inicia sesión para consultar estos datos.", "accessDenied": "No tienes permiso para consultar este servicio.", "limitReached": "Se alcanzó el límite de consultas. Inténtalo más tarde.", "serviceUnavailable": "El servicio ambiental no está disponible temporalmente.", "connectionError": "No se pudo conectar con el backend de HuellaGo.", "requestTimeout": "La consulta tardó demasiado. Inténtalo de nuevo.", "incompleteResponse": "La respuesta recibida está incompleta."},
+    "air": {"subtitle": "Entorno ambiental", "title": "Calidad del aire en tu zona", "modelNote": "Estimaciones de modelos atmosféricos; no son necesariamente mediciones de una estación cercana ni representan tu huella de carbono.", "locate": "Consultar mi ubicación", "initial": "Consulta la calidad del aire cuando quieras.", "loading": "Consultando calidad del aire…", "aqi": "Índice de calidad del aire (AQI US)", "no2": "Dióxido de nitrógeno (NO₂)", "updated": "Fecha y hora de los datos", "category": {"good": "Buena", "moderate": "Moderada", "sensitive": "Insalubre para grupos sensibles", "unhealthy": "Insalubre", "veryUnhealthy": "Muy insalubre", "hazardous": "Peligrosa", "unknown": "Sin clasificación"}, "knownWarning": "Estimación de un modelo atmosférico; no es una medición directa de una estación local ni representa emisiones de CO₂."},
+    "points": {"subtitle": "Lugares reales", "title": "Puntos sostenibles cerca de ti", "intro": "Encuentra lugares para reciclar o desplazarte en bicicleta. Esta búsqueda no registra ni completa retos.", "category": "Categoría", "type": {"RECICLAJE": "Reciclaje", "ESTACIONAMIENTO_BICICLETA": "Estacionamiento de bicicletas", "ALQUILER_BICICLETA": "Alquiler de bicicletas"}, "radius": "Radio de búsqueda", "search": "Buscar cerca de mí", "initial": "Elige una categoría y busca cuando quieras.", "loading": "Buscando establecimientos…", "count": "{{count}} resultados en un radio de {{radius}} m", "empty": "No se encontraron lugares en este radio.", "nearStreet": "{{category}} cerca de {{place}}", "inArea": "{{category}} en {{place}}", "nearby": "Punto cercano", "otherMaterial": "Otro material informado: {{value}}", "dataNotes": "Avisos sobre los resultados", "dataSource": "Datos y atribución", "materialNames": {"aluminium": "Aluminio", "batteries": "Pilas y baterías", "beverage_cartons": "Envases de bebidas", "books": "Libros", "cans": "Latas", "cardboard": "Cartón", "clothes": "Ropa", "cooking_oil": "Aceite de cocina", "electronics": "Aparatos electrónicos", "engine_oil": "Aceite de motor", "furniture": "Muebles", "garden_waste": "Residuos de jardín", "glass": "Vidrio", "glass_bottles": "Botellas de vidrio", "green_waste": "Residuos vegetales", "light_bulbs": "Bombillas", "metal": "Metal", "mobile_phones": "Teléfonos móviles", "organic": "Residuos orgánicos", "paper": "Papel", "plastic": "Plástico", "plastic_bags": "Bolsas de plástico", "plastic_bottles": "Botellas de plástico", "plastic_packaging": "Envases de plástico", "scrap_metal": "Chatarra metálica", "shoes": "Calzado", "textiles": "Textiles", "tyres": "Neumáticos", "waste": "Residuos", "wood": "Madera"}, "address": "Dirección", "operator": "Operador", "hours": "Horario informado", "materials": "Materiales aceptados", "capacity": "Capacidad instalada", "access": "Acceso informado", "fee": "Tarifa", "free": "Informado como gratuito", "feeRequired": "Se informa un cobro", "covered": "Techado", "viewLocation": "Ver ubicación", "straightLine": "Las distancias son en línea recta; no indican el recorrido real.", "dataNote": "Los datos comunitarios pueden estar incompletos o desactualizados. La capacidad instalada no indica espacios libres en tiempo real.", "generatedTitle": {"RECICLAJE": "Punto de reciclaje", "ESTACIONAMIENTO_BICICLETA": "Estacionamiento de bicicletas", "ALQUILER_BICICLETA": "Alquiler de bicicletas"}, "generatedNote": "Descripción orientativa; el proveedor no informa un nombre.", "countOne": "1 resultado en un radio de {{radius}}.", "countMany": "{{count}} resultados en un radio de {{radius}}.", "accessValues": {"customers": "Solo clientes", "public": "Acceso público", "private": "Acceso privado"}, "hoursAllDay": "24 horas, todos los días", "weekday": {"Mo": "Lun", "Tu": "Mar", "We": "Mié", "Th": "Jue", "Fr": "Vie", "Sa": "Sáb", "Su": "Dom"}}
   }
 }

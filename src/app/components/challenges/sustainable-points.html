@@ -1,0 +1,40 @@
+<section class="points-section" aria-labelledby="points-title">
+  <div class="heading"><p class="eyebrow">{{ 'ambient.points.subtitle' | transloco }}</p><h2 id="points-title">{{ 'ambient.points.title' | transloco }}</h2><p>{{ 'ambient.points.intro' | transloco }}</p></div>
+  <div class="filters"><fieldset><legend>{{ 'ambient.points.category' | transloco }}</legend>
+    <label *ngFor="let option of types"><input type="radio" name="pointType" [value]="option" [(ngModel)]="tipo" (ngModelChange)="changeFilters()" [disabled]="busy" />{{ ('ambient.points.type.' + option) | transloco }}</label></fieldset>
+    <label class="radius">{{ 'ambient.points.radius' | transloco }}<select [(ngModel)]="radioMetros" (ngModelChange)="changeFilters()" [disabled]="busy" aria-label="{{ 'ambient.points.radius' | transloco }}"><option *ngFor="let radius of radii" [ngValue]="radius">{{ displayDistance(radius) }}</option></select></label></div>
+  <div class="actions"><button type="button" class="primary" (click)="searchNearby()" [disabled]="busy">{{ 'ambient.points.search' | transloco }}</button>
+    <details><summary>{{ 'ambient.manual' | transloco }}</summary><form (ngSubmit)="searchManual()" class="coordinates">
+      <label>{{ 'ambient.latitude' | transloco }}<input type="number" name="pointLat" [(ngModel)]="latitud" min="-90" max="90" step="any" required /></label>
+      <label>{{ 'ambient.longitude' | transloco }}<input type="number" name="pointLon" [(ngModel)]="longitud" min="-180" max="180" step="any" required /></label>
+      <button type="submit" class="secondary" [disabled]="busy">{{ 'ambient.points.search' | transloco }}</button></form></details></div>
+  <p class="status" *ngIf="state === 'initial'">{{ 'ambient.points.initial' | transloco }}</p>
+  <p class="status" *ngIf="state === 'locating'" role="status">{{ 'ambient.locating' | transloco }}</p>
+  <p class="status" *ngIf="state === 'loading'" role="status">{{ 'ambient.points.loading' | transloco }}</p>
+  <p class="error" *ngIf="state === 'error'" role="alert">{{ ('ambient.error.' + errorKey) | transloco }}</p>
+  <div *ngIf="data && state === 'ready'" class="results">
+    <p class="count">{{ resultCount(data.puntos.length, data.radioMetros) }}</p>
+    <p *ngIf="!data.puntos.length" class="status">{{ 'ambient.points.empty' | transloco }}</p>
+    <div class="point-grid"><article *ngFor="let point of data.puntos" class="point-card"><div class="point-top"><p class="type"><span class="point-icon" aria-hidden="true">{{ categoryIcon(point.tipo) }}</span>{{ ('ambient.points.type.' + point.tipo) | transloco }}</p><strong class="distance">{{ displayDistance(point.distanciaMetros) }}</strong></div>
+      <h3>{{ pointTitle(point) }}</h3><p *ngIf="!point.nombre?.trim()" class="generated-note">{{ 'ambient.points.generatedNote' | transloco }}</p><p *ngIf="pointSubtitle(point)" class="point-subtitle">{{ pointSubtitle(point) }}</p>
+      <dl *ngIf="showFullAddress(point) || point.operador || point.horario || (point.tipo === 'RECICLAJE' && point.materialesAceptados?.length) || (point.tipo === 'ESTACIONAMIENTO_BICICLETA' && point.capacidad != null) || point.acceso || point.gratuito != null || (point.tipo === 'ESTACIONAMIENTO_BICICLETA' && point.techado != null)"><div *ngIf="showFullAddress(point)"><dt>{{ 'ambient.points.address' | transloco }}</dt><dd>{{ point.direccion }}</dd></div>
+        <div *ngIf="point.operador"><dt>{{ 'ambient.points.operator' | transloco }}</dt><dd>{{ point.operador }}</dd></div>
+        <div *ngIf="point.horario"><dt>{{ 'ambient.points.hours' | transloco }}</dt><dd>{{ hoursLabel(point.horario) }}</dd></div>
+        <div *ngIf="point.tipo === 'RECICLAJE' && point.materialesAceptados?.length"><dt>{{ 'ambient.points.materials' | transloco }}</dt><dd class="material-list"><span class="material-chip" *ngFor="let material of point.materialesAceptados">{{ materialLabel(material) }}</span></dd></div>
+        <div *ngIf="point.tipo === 'ESTACIONAMIENTO_BICICLETA' && point.capacidad != null"><dt>{{ 'ambient.points.capacity' | transloco }}</dt><dd>{{ displayInteger(point.capacidad) }}</dd></div>
+        <div *ngIf="point.acceso"><dt>{{ 'ambient.points.access' | transloco }}</dt><dd>{{ accessLabel(point.acceso) }}</dd></div>
+        <div *ngIf="point.gratuito != null"><dt>{{ 'ambient.points.fee' | transloco }}</dt><dd>{{ (point.gratuito ? 'ambient.points.free' : 'ambient.points.feeRequired') | transloco }}</dd></div>
+        <div *ngIf="point.tipo === 'ESTACIONAMIENTO_BICICLETA' && point.techado != null"><dt>{{ 'ambient.points.covered' | transloco }}</dt><dd>{{ (point.techado ? 'ambient.yes' : 'ambient.no') | transloco }}</dd></div></dl>
+      <a [href]="mapUrl(point)" target="_blank" rel="noopener noreferrer">{{ 'ambient.points.viewLocation' | transloco }} <span aria-hidden="true">↗</span></a></article></div>
+    <aside class="result-notes" [attr.aria-label]="'ambient.points.dataNotes' | transloco">
+      <p>{{ 'ambient.points.straightLine' | transloco }} {{ 'ambient.points.dataNote' | transloco }}</p>
+      <p *ngIf="additionalWarning(data.advertencia)">{{ additionalWarning(data.advertencia) }}</p>
+    </aside>
+    <footer class="source-credit" *ngIf="data.fuente || data.atribucion">
+      <span class="source-heading">{{ 'ambient.points.dataSource' | transloco }}</span>
+      <span *ngIf="data.fuente">{{ data.fuente }}</span>
+      <span *ngIf="knownAttribution(data.atribucion)" class="credit-links"><a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a><span aria-hidden="true">·</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors · ODbL</a></span>
+      <small *ngIf="data.atribucion && !knownAttribution(data.atribucion)" class="attribution">{{ data.atribucion }}</small>
+    </footer>
+  </div>
+</section>

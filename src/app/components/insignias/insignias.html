@@ -5,7 +5,7 @@
   </section>
 
   <div class="message error-message" role="alert" *ngIf="error"><span>{{ error }}</span><button type="button" (click)="loadData()" [disabled]="loading">{{ 'badges.retry' | transloco }}</button></div>
-  <div class="message warning-message" role="status" *ngIf="progressWarning && logros"><span>{{ progressWarning }} {{ 'badges.progressWarning' | transloco }}</span></div>
+  <div class="message warning-message" role="status" *ngIf="logros"><span>{{ 'badges.challengeProgressUnavailable' | transloco }} {{ 'badges.progressWarning' | transloco }}</span></div>
   <section class="loading" *ngIf="loading && !logros" role="status"><span class="spinner"></span><p>{{ 'badges.loading' | transloco }}</p></section>
 
   <ng-container *ngIf="logros as summary">

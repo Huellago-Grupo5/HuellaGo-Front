@@ -1,7 +1,7 @@
 export interface UserProfile {
   id: number;
-  nombres: string;
-  apellidos: string;
+  nombres: string | null;
+  apellidos: string | null;
   correo: string;
   ecoPuntos: number | null;
   nivel: number | null;
@@ -33,8 +33,3 @@ export interface PrivacyPreference {
 }
 
 export interface VisualPreferences { tema: 'claro' | 'oscuro'; unidades: 'metric' | 'imperial'; }
-
-export interface ChangePasswordRequest {
-  contrasenaActual: string;
-  contrasenaNueva: string;
-}
