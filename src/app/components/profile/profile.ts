@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { catchError, finalize, forkJoin, of } from 'rxjs';
+import { finalize, timeout } from 'rxjs';
 import { DashboardSummary } from '../../models/onboarding.model';
 import { UserProfile } from '../../models/profile-notification.model';
 import { ApiErrorResponse } from '../../models/api-error-response.model';
@@ -11,6 +11,7 @@ import { ProfileNotificationService } from '../../services/profile-notification.
 import { AuthTokenService } from '../../services/auth-token.service';
 import { AppearanceService } from '../../services/appearance.service';
 import { VisualPreferences } from '../../models/profile-notification.model';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-profile',
@@ -29,6 +30,7 @@ export class Profile implements OnInit {
   privacySaving = false;
   visualSaving = false;
   visualPreferences: VisualPreferences = { tema: 'claro', unidades: 'metric' };
+  settingsError = false;
   error = '';
   message = '';
   view: 'summary' | 'edit' | 'password' = 'summary';
@@ -37,41 +39,46 @@ export class Profile implements OnInit {
     apellidos: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(/^[\p{L}][\p{L} .'-]*$/u)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
   });
-  readonly passwordForm = this.fb.group({
-    contrasenaActual: ['', [Validators.required]],
-    contrasenaNueva: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(72), Validators.pattern(/^(?=.*\p{Ll})(?=.*\p{Lu})(?=.*\p{N})(?=.*[^\p{L}\p{N}\s])\S+$/u)]],
-    confirmar: ['', [Validators.required]],
-  });
-
   constructor(private readonly api: ProfileNotificationService, private readonly data: OnboardingService,
     private readonly tokenStorage: AuthTokenService, private readonly router: Router,
-    private readonly appearance: AppearanceService) {}
+    private readonly appearance: AppearanceService, private readonly auth: AuthService) {}
 
   ngOnInit(): void { this.load(); }
 
   load(): void {
-    this.loading = true; this.error = ''; this.cdr.markForCheck();
-    forkJoin({ profile: this.api.getProfile(), dashboard: this.data.getDashboard().pipe(catchError(() => of(null))) })
-      .pipe(finalize(() => { this.loading = false; this.cdr.markForCheck(); }))
-      .subscribe({
-        next: ({ profile, dashboard }) => { this.profile = profile; this.dashboard = dashboard; this.cdr.markForCheck(); },
-        error: (error: unknown) => { this.error = this.errorText(error, 'No se pudo recuperar tu perfil.'); this.cdr.markForCheck(); },
-      });
-    this.api.getVisualPreferences().subscribe({
-      next: (preferences) => { this.visualPreferences = preferences; this.appearance.apply(preferences); this.cdr.markForCheck(); },
-      error: () => { this.appearance.apply(this.visualPreferences); },
+    this.loading = true; this.error = ''; this.settingsError = false;
+    const id = this.tokenStorage.getUserId();
+    const correo = this.tokenStorage.getEmail();
+    if (!id || !correo) {
+      this.profile = null; this.loading = false; this.error = 'profile.error'; this.cdr.markForCheck(); return;
+    }
+    // The backend has no GET profile endpoint. Show only identity from the authenticated session.
+    this.profile = this.profile?.id === id ? this.profile : {
+      id, correo, nombres: null, apellidos: null, ecoPuntos: null, nivel: null,
+      notificacionesActivas: null, visibilidadComunidad: null, fechaCreacion: null, fechaActualizacion: null,
+    };
+    this.visualPreferences = { ...this.appearance.preferences };
+    this.loading = false; this.cdr.markForCheck();
+    this.data.getDashboard().pipe(timeout({ first: 15000 })).subscribe({
+      next: dashboard => { this.dashboard = dashboard; this.cdr.markForCheck(); },
+      error: () => { this.dashboard = null; this.cdr.markForCheck(); },
+    });
+    this.api.getNotificationPreference().pipe(timeout({ first: 15000 })).subscribe({
+      next: value => { if (this.profile) this.profile = { ...this.profile, notificacionesActivas: value.notificacionesActivas }; this.cdr.markForCheck(); },
+      error: () => { this.settingsError = true; this.cdr.markForCheck(); },
+    });
+    this.api.getPrivacyPreference().pipe(timeout({ first: 15000 })).subscribe({
+      next: value => { if (this.profile) this.profile = { ...this.profile, visibilidadComunidad: value.visibilidadComunidad }; this.cdr.markForCheck(); },
+      error: () => { this.settingsError = true; this.cdr.markForCheck(); },
     });
   }
 
   updateVisualPreferences(): void {
-    if (this.visualSaving) return;
-    this.visualSaving = true;
-    this.api.updateVisualPreferences(this.visualPreferences).pipe(finalize(() => {
-      this.visualSaving = false; this.cdr.markForCheck();
-    })).subscribe({
-      next: (saved) => { this.visualPreferences = saved; this.appearance.apply(saved); this.message = 'profile.visualSaved'; this.cdr.markForCheck(); },
-      error: (error: unknown) => { this.error = this.errorText(error, 'profile.visualSaveError'); this.cdr.markForCheck(); },
-    });
+    this.error = ''; this.message = '';
+    const saved = this.appearance.save(this.visualPreferences);
+    this.message = saved ? 'profile.visualSaved' : '';
+    this.error = saved ? '' : 'profile.visualSaveError';
+    this.cdr.markForCheck();
   }
 
   edit(): void {
@@ -100,16 +107,15 @@ export class Profile implements OnInit {
       });
   }
 
-  changePassword(): void {
-    if (this.passwordForm.invalid) { this.passwordForm.markAllAsTouched(); return; }
-    const { contrasenaActual, contrasenaNueva, confirmar } = this.passwordForm.getRawValue();
-    if (contrasenaNueva !== confirmar) { this.error = 'La confirmación no coincide con la nueva contraseña.'; return; }
+  requestPasswordRecovery(): void {
+    const correo = this.profile?.correo;
+    if (!correo || this.saving) return;
     this.saving = true; this.error = ''; this.message = '';
-    this.api.changePassword({ contrasenaActual: contrasenaActual!, contrasenaNueva: contrasenaNueva! })
+    this.auth.requestPasswordRecovery({ correo })
       .pipe(finalize(() => { this.saving = false; this.cdr.markForCheck(); }))
       .subscribe({
-        next: () => { this.passwordForm.reset(); this.message = 'profile.passwordSaved'; this.view = 'summary'; this.cdr.markForCheck(); },
-        error: (error: unknown) => { this.error = this.errorText(error, 'No se pudo cambiar la contraseña.'); this.cdr.markForCheck(); },
+        next: () => { this.message = 'profile.resetRequested'; this.view = 'summary'; this.cdr.markForCheck(); },
+        error: (error: unknown) => { this.error = this.errorText(error, 'profile.resetError'); this.cdr.markForCheck(); },
       });
   }
 
@@ -142,7 +148,7 @@ export class Profile implements OnInit {
     });
   }
 
-  back(): void { this.view = 'summary'; this.error = ''; this.message = ''; this.passwordForm.reset(); }
+  back(): void { this.view = 'summary'; this.error = ''; this.message = ''; }
   private errorText(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse ? ((error.error as ApiErrorResponse | null)?.mensaje ?? fallback) : fallback;
   }

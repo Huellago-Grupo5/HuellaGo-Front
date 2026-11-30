@@ -95,7 +95,7 @@
     "edit": "Editar informações pessoais",
     "editHelp": "Nome, sobrenome e e-mail",
     "changePassword": "Alterar senha",
-    "changePasswordHelp": "Primeiro vamos verificar sua senha atual",
+    "changePasswordHelp": "Receba um link para redefinir a senha por e-mail",
     "badges": "Minhas conquistas e emblemas",
     "badgesHelp": "Veja suas conquistas",
     "history": "Histórico de impacto",
@@ -140,8 +140,16 @@
     "unitsHelp": "Escolha como distâncias e pesos são exibidos.",
     "metric": "Métrico (km, kg)",
     "imperial": "Imperial (mi, lb)",
-    "visualSaved": "Preferências salvas.",
-    "visualSaveError": "Não foi possível salvar as preferências."
+    "visualSaved": "Preferências salvas neste navegador.",
+    "visualSaveError": "Não foi possível salvar as preferências neste navegador.",
+    "account": "Minha conta",
+    "detailsUnavailable": "Seu nome e sobrenome não estão disponíveis nesta sessão. Você pode informá-los ao editar seus dados.",
+    "enterCompleteName": "Informe nome e sobrenome completos para atualizar seus dados.",
+    "settingsUnavailable": "Algumas preferências não puderam ser carregadas; sua conta continua disponível.",
+    "resetHelp": "Enviaremos um link para redefinir a senha ao e-mail desta conta.",
+    "sendReset": "Enviar link de redefinição",
+    "resetRequested": "Se a conta existir e o e-mail estiver configurado, você receberá um link de redefinição.",
+    "resetError": "Não foi possível solicitar a redefinição. Tente novamente."
   },
   "dashboard": {
     "eyebrow": "Resumo pessoal",
@@ -276,7 +284,9 @@
     "noCompleted": "Você ainda não concluiu desafios",
     "noCompletedHelp": "Os desafios concluídos aparecerão aqui e ficarão salvos na sua conta.",
     "search": "Buscar desafios…",
-    "tabs": "Categorias de desafios"
+    "tabs": "Categorias de desafios",
+    "completedHistoryUnavailable": "O total de desafios concluídos vem da sua conta. O histórico detalhado não está disponível; aqui aparecem apenas os desafios concluídos nesta visita a Desafios.",
+    "unnamedActive": "Algumas participações ativas não incluem os detalhes do desafio. Você pode atualizar o progresso pelo identificador exibido."
   },
   "challengeDetail": {
     "points": "EcoPontos",
@@ -293,7 +303,7 @@
     "processing": "Processando…",
     "accept": "Aceitar desafio",
     "saving": "Salvando…",
-    "register": "Registrar progresso",
+    "register": "Salvar progresso",
     "complete": "Concluir e receber EcoPontos",
     "history": "Histórico de progresso",
     "noAdvances": "Ainda não há progresso registrado.",
@@ -309,7 +319,11 @@
     "yourProgress": "Seu progresso",
     "joinForProgress": "Participe para registrar seu progresso.",
     "join": "Participar do desafio",
-    "collectiveSum": "O progresso coletivo é calculado pela soma das quantidades dos participantes. Não gera EcoPontos individuais."
+    "collectiveSum": "O progresso coletivo é a média percentual dos participantes. Não gera EcoPontos individuais.",
+    "setPercent": "Progresso total (0 a 100)",
+    "historyUnavailable": "O serviço não oferece um histórico detalhado das alterações de progresso.",
+    "unknownTitle": "Desafio",
+    "unknownDescription": "A participação está ativa, mas o serviço não inclui os detalhes descritivos deste desafio."
   },
   "collective": {
     "title": "Desafios da comunidade",
@@ -324,7 +338,8 @@
     "emptyHelp": "O backend não retornou desafios coletivos vigentes para sua conta.",
     "activity": "Atividade da comunidade",
     "activityHelp": "A API atual fornece participantes e progresso agregado por desafio, mas não um feed de atividades individuais.",
-    "summary": "{{challenges}} desafios coletivos · {{participations}} participações registradas"
+    "summary": "{{challenges}} desafios coletivos · {{participations}} participações registradas",
+    "percentProgress": "Seu progresso: {{progress}}%"
   },
   "recommendations": {
     "title": "Recomendações de IA",
@@ -403,6 +418,7 @@
     "refresh": "Atualizar",
     "retry": "Tentar novamente",
     "progressWarning": "Seus emblemas e o progresso dos EcoPontos continuam visíveis.",
+    "challengeProgressUnavailable": "O histórico de desafios concluídos não está disponível para calcular o progresso dos emblemas por categoria.",
     "loading": "Carregando suas conquistas…",
     "badges": "Emblemas",
     "achievements": "Conquistas",
@@ -592,7 +608,7 @@
     "title": "Administração institucional",
     "intro": "Painéis agregados para instituições e seus administradores.",
     "mine": "Suas instituições",
-    "empty": "Você ainda não possui vínculos institucionais.",
+    "empty": "Não é possível consultar seus vínculos existentes nesta tela.",
     "select": "Selecione uma instituição",
     "role": "Função confirmada",
     "panel": "Painel institucional",
@@ -615,6 +631,7 @@
     "loading": "Carregando instituições…",
     "retry": "Tentar novamente",
     "loadError": "Não foi possível carregar suas instituições. Tente novamente.",
+    "membershipUnavailable": "O serviço não oferece uma lista das suas instituições. Você pode registrar uma nova, mas os vínculos existentes exigem suporte adicional.",
     "createError": "Não foi possível cadastrar a instituição.",
     "created": "Instituição cadastrada. A função administrativa foi confirmada pelo backend.",
     "createValidation": "Confira o nome, o código de país de duas letras, o identificador fiscal e o e-mail de contato.",
@@ -626,7 +643,7 @@
     "campaignEnd": "Data de término",
     "campaignTarget": "Meta quantitativa",
     "campaignUnit": "Unidade de medida",
-    "campaignValidation": "Preencha todos os campos e confirme que a meta é positiva e que a data final não é anterior à inicial.",
+    "campaignValidation": "Preencha todos os campos e verifique se a data final não é anterior à inicial.",
     "campaignCreated": "Campanha criada.",
     "campaignError": "Não foi possível criar a campanha.",
     "report": "Relatório ambiental agregado",

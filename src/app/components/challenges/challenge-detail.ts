@@ -1,30 +1,22 @@
-import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
-import { AvanceReto, Reto, RetoColectivo, RetoParticipacion } from '../../models/reto.model';
-import { AppearanceService } from '../../services/appearance.service';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Reto, RetoColectivo, RetoParticipacion } from '../../models/reto.model';
 
-@Component({
-  selector: 'app-challenge-detail',
-  standalone: false,
-  templateUrl: './challenge-detail.html',
-  styleUrl: './challenge-detail.css',
-})
+@Component({ selector: 'app-challenge-detail', standalone: false, templateUrl: './challenge-detail.html', styleUrl: './challenge-detail.css' })
 export class ChallengeDetail implements OnChanges {
-  private readonly appearance = inject(AppearanceService);
   @Input() reto: Reto | null = null;
   @Input() colectivo: RetoColectivo | null = null;
   @Input() participation: RetoParticipacion | null = null;
   @Input() busy = false;
-  @Input() advances: AvanceReto[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() accept = new EventEmitter<Reto>();
   @Output() join = new EventEmitter<RetoColectivo>();
-  @Output() saveProgress = new EventEmitter<{ participation: RetoParticipacion; quantity: number; collective: boolean }>();
+  @Output() saveProgress = new EventEmitter<{ participation: RetoParticipacion; progress: number; collective: boolean }>();
   @Output() complete = new EventEmitter<void>();
+  progressDraft = 0;
 
-  quantityDraft = 1;
-
-  ngOnChanges(): void { this.quantityDraft = 1; }
-
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['participation']) this.progressDraft = Number(this.participation?.progreso) || 0;
+  }
   difficultyClass(value: string | null): string {
     const difficulty = (value ?? '').toLocaleLowerCase('es');
     if (difficulty.includes('facil') || difficulty.includes('fácil')) return 'easy';
@@ -32,9 +24,7 @@ export class ChallengeDetail implements OnChanges {
     if (difficulty.includes('dificil') || difficulty.includes('difícil')) return 'hard';
     return 'unknown';
   }
-
   difficultyLabel(value: string | null): string { return value?.trim() || 'Sin clasificar'; }
-
   retoImage(reto: Reto): string {
     const text = `${reto.titulo} ${reto.categoriaNombre ?? ''}`.toLocaleLowerCase('es');
     if (/bicic|transporte|movilidad|auto|bus/.test(text)) return 'assets/images/usarbicicleta.png';
@@ -45,7 +35,6 @@ export class ChallengeDetail implements OnChanges {
     if (/papel|oficina/.test(text)) return 'assets/images/oficina.png';
     return 'assets/images/hojascarlos.png';
   }
-
   retoDuration(reto: Reto): string {
     if (!reto.fechaInicio || !reto.fechaFin) return 'Periodo según disponibilidad';
     const start = new Date(`${reto.fechaInicio}T00:00:00`);
@@ -53,18 +42,9 @@ export class ChallengeDetail implements OnChanges {
     const days = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
     return days > 0 ? `${days} ${days === 1 ? 'día' : 'días'}` : 'Fechas no disponibles';
   }
-
   progressPercent(value: number | null | undefined): number { return Math.max(0, Math.min(100, Number(value) || 0)); }
-
-  quantity(value: number | null | undefined): number { return this.appearance.toDisplay(Math.max(0, Number(value) || 0), this.reto?.unidadMedida ?? this.colectivo?.unidadMedida ?? ''); }
-
-  target(reto: Reto | RetoColectivo): number { return this.appearance.toDisplay(Number(reto.metaCantidad) || 0, reto.unidadMedida || ''); }
-
-  unit(reto: Reto | RetoColectivo): string { return this.appearance.displayUnit(reto.unidadMedida || 'unidad(es)'); }
-
   save(): void {
-    if (!this.participation || !Number.isFinite(this.quantityDraft) || this.quantityDraft <= 0) return;
-    const baseUnit = this.participation.reto?.unidadMedida ?? this.colectivo?.unidadMedida ?? '';
-    this.saveProgress.emit({ participation: this.participation, quantity: this.appearance.toStorage(this.quantityDraft, baseUnit), collective: !!this.colectivo });
+    if (!this.participation || !Number.isFinite(this.progressDraft) || this.progressDraft < 0 || this.progressDraft > 100) return;
+    this.saveProgress.emit({ participation: this.participation, progress: this.progressDraft, collective: !!this.colectivo });
   }
 }

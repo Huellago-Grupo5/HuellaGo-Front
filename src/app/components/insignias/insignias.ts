@@ -1,9 +1,7 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
-import { catchError, finalize, forkJoin, of, timeout } from 'rxjs';
+import { finalize, timeout } from 'rxjs';
 import { Insignia, LogrosResumen } from '../../models/logros.model';
-import { RetoParticipacion } from '../../models/reto.model';
 import { InsigniasService } from '../../services/insignias.service';
-import { RetosService } from '../../services/retos.service';
 
 type PanelInsignias = 'insignias' | 'logros';
 
@@ -19,13 +17,10 @@ export class Insignias implements OnInit {
 
   panel: PanelInsignias = 'insignias';
   logros: LogrosResumen | null = null;
-  completedChallenges: RetoParticipacion[] = [];
   completedChallengesAvailable = false;
   loading = true;
   error = '';
-  progressWarning = '';
-
-  constructor(private readonly api: InsigniasService, private readonly retos: RetosService) {}
+  constructor(private readonly api: InsigniasService) {}
 
   ngOnInit(): void { this.loadData(); }
 
@@ -38,33 +33,13 @@ export class Insignias implements OnInit {
       this.loading = true;
       this.error = '';
     }
-    this.progressWarning = '';
-
-    forkJoin({
-      logros: this.api.getLogros().pipe(timeout({ first: 15000 }), catchError((error: unknown) => {
-        this.error = this.api.errorMessage(error);
-        return of(null);
-      })),
-      completados: this.retos.listCompleted().pipe(timeout({ first: 15000 }), catchError((error: unknown) => {
-        this.progressWarning = this.retos.errorMessage(error, 'No se pudo consultar el progreso de retos.');
-        return of(null);
-      })),
-    }).pipe(finalize(() => {
+    this.api.getLogros().pipe(timeout({ first: 15000 }), finalize(() => {
       this.requestInProgress = false;
       this.loading = false;
       this.cdr.markForCheck();
-    })).subscribe(({ logros, completados }) => {
-      if (logros) {
-        this.logros = logros;
-        this.error = '';
-      }
-      if (completados) {
-        this.completedChallenges = completados;
-        this.completedChallengesAvailable = true;
-      } else {
-        this.completedChallengesAvailable = false;
-      }
-      this.cdr.markForCheck();
+    })).subscribe({
+      next: logros => { this.logros = logros; this.error = ''; this.cdr.markForCheck(); },
+      error: error => { this.error = this.api.errorMessage(error); this.cdr.markForCheck(); },
     });
   }
 
@@ -90,13 +65,7 @@ export class Insignias implements OnInit {
         unit: 'EcoPuntos',
       };
     }
-    const category = this.requiredChallengeCategory(badge);
-    if (!category || !this.completedChallengesAvailable) return null;
-    const current = this.completedChallenges.filter((participation) =>
-      participation.reto?.clasificacion?.toUpperCase() !== 'COLECTIVO'
-      && this.normalize(participation.reto?.categoriaNombre ?? '') === category
-    ).length;
-    return { current: Math.min(current, 1), target: 1, unit: 'reto individual' };
+    return null;
   }
 
   progressPercent(badge: Insignia): number {

@@ -1,10 +1,28 @@
 import { Injectable } from '@angular/core';
 import { VisualPreferences } from '../models/profile-notification.model';
 
+const APPEARANCE_KEY = 'huellago.appearance';
+
 @Injectable({ providedIn: 'root' })
 export class AppearanceService {
   private value: VisualPreferences = { tema: 'claro', unidades: 'metric' };
   get preferences(): VisualPreferences { return this.value; }
+
+  load(): void {
+    try {
+      const stored = localStorage.getItem(APPEARANCE_KEY);
+      if (!stored) return;
+      const candidate = JSON.parse(stored) as Partial<VisualPreferences>;
+      if ((candidate.tema === 'claro' || candidate.tema === 'oscuro')
+        && (candidate.unidades === 'metric' || candidate.unidades === 'imperial')) this.apply(candidate as VisualPreferences);
+    } catch { /* Use the in-memory defaults when browser storage is unavailable. */ }
+  }
+
+  save(preferences: VisualPreferences): boolean {
+    this.apply(preferences);
+    try { localStorage.setItem(APPEARANCE_KEY, JSON.stringify(preferences)); return true; }
+    catch { return false; }
+  }
 
   apply(preferences: VisualPreferences): void {
     this.value = { ...preferences };

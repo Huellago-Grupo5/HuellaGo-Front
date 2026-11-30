@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiErrorResponse } from '../models/api-error-response.model';
-import { AvanceReto, Reto, RetoColectivo, RetoParticipacion } from '../models/reto.model';
+import { Reto, RetoColectivo, RetoParticipacion } from '../models/reto.model';
 
 @Injectable({ providedIn: 'root' })
 export class RetosService {
@@ -21,23 +21,14 @@ export class RetosService {
     return this.asArray<RetoParticipacion>(`${this.apiUrl}/retos-activos`, 'tus retos activos');
   }
 
-  listCompleted(): Observable<RetoParticipacion[]> {
-    return this.asArray<RetoParticipacion>(`${this.apiUrl}/retos/completados`, 'tus retos completados');
-  }
-
   accept(retoId: number): Observable<RetoParticipacion> {
     return this.http.post<RetoParticipacion>(`${this.apiUrl}/retos/${retoId}/aceptar`, null);
   }
 
-  recordProgress(participationId: number, quantity: number, idempotencyKey: string): Observable<RetoParticipacion> {
-    return this.http.post<RetoParticipacion>(`${this.apiUrl}/retos-activos/${participationId}/avances`, {
-      cantidad: quantity,
-      claveSolicitud: idempotencyKey,
+  recordProgress(participationId: number, progress: number): Observable<RetoParticipacion> {
+    return this.http.put<RetoParticipacion>(`${this.apiUrl}/retos-activos/${participationId}/progreso`, {
+      progreso: progress,
     });
-  }
-
-  listProgress(participationId: number): Observable<AvanceReto[]> {
-    return this.asArray<AvanceReto>(`${this.apiUrl}/retos-activos/${participationId}/avances`, 'el historial de avances');
   }
 
   complete(participationId: number): Observable<RetoParticipacion> {
@@ -52,15 +43,10 @@ export class RetosService {
     return this.http.post<RetoParticipacion>(`${this.apiUrl}/retos/colectivos/${retoId}/unirse`, null);
   }
 
-  recordCollectiveProgress(participationId: number, quantity: number, idempotencyKey: string): Observable<RetoParticipacion> {
-    return this.http.post<RetoParticipacion>(`${this.apiUrl}/retos/colectivos/participaciones/${participationId}/avances`, {
-      cantidad: quantity,
-      claveSolicitud: idempotencyKey,
+  recordCollectiveProgress(participationId: number, progress: number): Observable<RetoParticipacion> {
+    return this.http.put<RetoParticipacion>(`${this.apiUrl}/retos/colectivos/participaciones/${participationId}/progreso`, {
+      progreso: progress,
     });
-  }
-
-  listCollectiveProgress(participationId: number): Observable<AvanceReto[]> {
-    return this.asArray<AvanceReto>(`${this.apiUrl}/retos/colectivos/participaciones/${participationId}/avances`, 'el historial de avances colectivos');
   }
 
   errorMessage(error: unknown, fallback: string): string {

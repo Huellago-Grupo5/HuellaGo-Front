@@ -95,7 +95,7 @@
     "edit": "Edit personal information",
     "editHelp": "First name, last name, and email",
     "changePassword": "Change password",
-    "changePasswordHelp": "We'll verify your current password first",
+    "changePasswordHelp": "Receive a password reset link by email",
     "badges": "My achievements and badges",
     "badgesHelp": "See your achievements",
     "history": "Impact history",
@@ -140,8 +140,16 @@
     "unitsHelp": "Choose how distances and weights are displayed.",
     "metric": "Metric (km, kg)",
     "imperial": "Imperial (mi, lb)",
-    "visualSaved": "Preferences saved.",
-    "visualSaveError": "Preferences could not be saved."
+    "visualSaved": "Preferences saved in this browser.",
+    "visualSaveError": "Preferences could not be saved in this browser.",
+    "account": "My account",
+    "detailsUnavailable": "Your first and last names are unavailable in this session. You can enter them when editing your details.",
+    "enterCompleteName": "Enter your full first and last names to update your details.",
+    "settingsUnavailable": "Some preferences could not be loaded; your account remains available.",
+    "resetHelp": "We will send a password reset link to this account's email.",
+    "sendReset": "Send reset link",
+    "resetRequested": "If the account exists and email is configured, you will receive a reset link.",
+    "resetError": "Could not request a password reset. Try again."
   },
   "dashboard": {
     "eyebrow": "Personal overview",
@@ -276,7 +284,9 @@
     "noCompleted": "You haven't completed any challenges yet",
     "noCompletedHelp": "Completed challenges will appear here and remain saved to your account.",
     "search": "Search challenges…",
-    "tabs": "Challenge categories"
+    "tabs": "Challenge categories",
+    "completedHistoryUnavailable": "The completed challenge total comes from your account. Detailed history is unavailable; only challenges completed during this visit to Challenges appear here.",
+    "unnamedActive": "Some active participations do not include challenge details. You can update their progress using the displayed identifier."
   },
   "challengeDetail": {
     "points": "EcoPoints",
@@ -293,7 +303,7 @@
     "processing": "Processing…",
     "accept": "Accept challenge",
     "saving": "Saving…",
-    "register": "Record progress",
+    "register": "Save progress",
     "complete": "Complete and earn EcoPoints",
     "history": "Progress history",
     "noAdvances": "No progress has been recorded yet.",
@@ -309,7 +319,11 @@
     "yourProgress": "Your progress",
     "joinForProgress": "Join to record your progress.",
     "join": "Join challenge",
-    "collectiveSum": "Group progress is calculated from participant amounts. It doesn't award individual EcoPoints."
+    "collectiveSum": "Group progress is the average percentage of participants. It does not award individual EcoPoints.",
+    "setPercent": "Total progress (0 to 100)",
+    "historyUnavailable": "The service does not provide a detailed history of progress changes.",
+    "unknownTitle": "Challenge",
+    "unknownDescription": "The participation is active, but the service does not include descriptive details for this challenge."
   },
   "collective": {
     "title": "Community challenges",
@@ -324,7 +338,8 @@
     "emptyHelp": "The backend returned no current group challenges for your account.",
     "activity": "Community activity",
     "activityHelp": "The current API provides participants and progress totals per challenge, but not an individual activity feed.",
-    "summary": "{{challenges}} group challenges · {{participations}} reported participations"
+    "summary": "{{challenges}} group challenges · {{participations}} reported participations",
+    "percentProgress": "Your progress: {{progress}}%"
   },
   "recommendations": {
     "title": "AI Recommendations",
@@ -403,6 +418,7 @@
     "refresh": "Refresh",
     "retry": "Try again",
     "progressWarning": "Your badges and EcoPoints progress are still visible.",
+    "challengeProgressUnavailable": "Completed challenge history is unavailable for calculating category badge progress.",
     "loading": "Loading your achievements…",
     "badges": "Badges",
     "achievements": "Achievements",
@@ -592,7 +608,7 @@
     "title": "Institution administration",
     "intro": "Aggregated views for institutions and their administrators.",
     "mine": "Your institutions",
-    "empty": "You do not have any institutional affiliations yet.",
+    "empty": "Your existing affiliations cannot be retrieved from this screen.",
     "select": "Select an institution",
     "role": "Confirmed role",
     "panel": "Institution dashboard",
@@ -615,6 +631,7 @@
     "loading": "Loading institutions…",
     "retry": "Retry",
     "loadError": "Could not load your institutions. Try again.",
+    "membershipUnavailable": "The service does not provide a list of your institutions. You can register a new one, but existing affiliations require additional support.",
     "createError": "Could not register the institution.",
     "created": "Institution registered. Your administrator role was confirmed by the backend.",
     "createValidation": "Check the name, two-letter country code, tax identifier and contact email.",
@@ -626,7 +643,7 @@
     "campaignEnd": "End date",
     "campaignTarget": "Target quantity",
     "campaignUnit": "Unit of measure",
-    "campaignValidation": "Complete each field and ensure the target is positive and the end date is not before the start.",
+    "campaignValidation": "Complete each field and ensure the end date is not before the start.",
     "campaignCreated": "Campaign created.",
     "campaignError": "Could not create the campaign.",
     "report": "Aggregated environmental report",
