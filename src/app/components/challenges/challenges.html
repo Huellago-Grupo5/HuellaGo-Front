@@ -27,6 +27,7 @@
         </article>
       </section>
       <ng-template #noAvailable><div class="empty-card"><span>🌿</span><h2>{{ 'challenges.noAvailable' | transloco }}</h2><p *ngIf="!availableError">{{ 'challenges.noAvailableHelp' | transloco }}</p></div></ng-template>
+      <app-sustainable-points></app-sustainable-points>
     </div>
 
     <div class="cards-panel" *ngIf="tab === 'activo'">

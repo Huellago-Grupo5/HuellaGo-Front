@@ -1,0 +1,31 @@
+<section class="air-card" aria-labelledby="air-title">
+  <div class="heading"><div><p class="eyebrow">{{ 'ambient.air.subtitle' | transloco }}</p><h2 id="air-title">{{ 'ambient.air.title' | transloco }}</h2></div>
+    <button *ngIf="data" type="button" class="secondary" (click)="refresh()" [disabled]="busy">{{ 'ambient.refresh' | transloco }}</button></div>
+  <p class="note" *ngIf="state !== 'ready'">{{ 'ambient.air.modelNote' | transloco }}</p>
+  <div class="actions"><button type="button" class="primary" (click)="consultLocation()" [disabled]="busy">{{ 'ambient.air.locate' | transloco }}</button>
+    <details><summary>{{ 'ambient.manual' | transloco }}</summary><form (ngSubmit)="consultManual()" class="coordinates">
+      <label>{{ 'ambient.latitude' | transloco }}<input type="number" name="airLat" [(ngModel)]="latitud" min="-90" max="90" step="any" required /></label>
+      <label>{{ 'ambient.longitude' | transloco }}<input type="number" name="airLon" [(ngModel)]="longitud" min="-180" max="180" step="any" required /></label>
+      <button type="submit" class="secondary" [disabled]="busy">{{ 'ambient.consult' | transloco }}</button></form></details></div>
+  <p class="status" *ngIf="state === 'initial'">{{ 'ambient.air.initial' | transloco }}</p>
+  <p class="status" *ngIf="state === 'locating'" role="status">{{ 'ambient.locating' | transloco }}</p>
+  <p class="status" *ngIf="state === 'loading'" role="status">{{ 'ambient.air.loading' | transloco }}</p>
+  <p class="error" *ngIf="state === 'error'" role="alert">{{ ('ambient.error.' + errorKey) | transloco }}</p>
+  <div *ngIf="data && state === 'ready'" class="results">
+    <div class="aqi" [attr.data-category]="category(data.indiceCalidadAireUs)">
+      <div class="aqi-copy"><span class="aqi-label">{{ 'ambient.air.aqi' | transloco }}</span><strong>{{ data.indiceCalidadAireUs != null ? displayNumber(data.indiceCalidadAireUs) : ('ambient.unavailable' | transloco) }}</strong></div>
+      <span class="aqi-category"><span class="aqi-dot" aria-hidden="true"></span>{{ ('ambient.air.category.' + category(data.indiceCalidadAireUs)) | transloco }}</span>
+    </div>
+    <dl class="measurements"><div><dt>PM2.5</dt><dd>{{ data.pm25 != null ? displayNumber(data.pm25) : ('ambient.unavailable' | transloco) }} <span *ngIf="data.pm25 != null && data.unidadConcentraciones">{{ data.unidadConcentraciones }}</span></dd></div>
+      <div><dt>PM10</dt><dd>{{ data.pm10 != null ? displayNumber(data.pm10) : ('ambient.unavailable' | transloco) }} <span *ngIf="data.pm10 != null && data.unidadConcentraciones">{{ data.unidadConcentraciones }}</span></dd></div>
+      <div><dt>NO₂</dt><dd>{{ data.dioxidoNitrogeno != null ? displayNumber(data.dioxidoNitrogeno) : ('ambient.unavailable' | transloco) }} <span *ngIf="data.dioxidoNitrogeno != null && data.unidadConcentraciones">{{ data.unidadConcentraciones }}</span></dd></div></dl>
+    <div class="air-meta" *ngIf="data.fechaHora"><span aria-hidden="true">◷</span><span>{{ 'ambient.air.updated' | transloco }}: <time [attr.datetime]="data.fechaHora">{{ displayDate(data.fechaHora) }} UTC</time></span></div>
+    <p class="air-warning">{{ displayWarning(data.advertencia) }}</p>
+    <footer class="air-credit" *ngIf="data.fuente || data.atribucion">
+      <span class="credit-heading">{{ 'ambient.points.dataSource' | transloco }}</span>
+      <span *ngIf="data.fuente">{{ data.fuente }}</span>
+      <span *ngIf="knownAttribution(data.atribucion)" class="credit-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span aria-hidden="true">·</span><a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener noreferrer">CAMS ENSEMBLE · Copernicus Atmosphere Monitoring Service</a></span>
+      <small *ngIf="data.atribucion && !knownAttribution(data.atribucion)" class="attribution">{{ data.atribucion }}</small>
+    </footer>
+  </div>
+</section>
