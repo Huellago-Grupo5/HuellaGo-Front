@@ -57,3 +57,27 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## External API Integration
+
+HuellaGo integrates two external APIs through its Spring Boot backend:
+
+| API | Functionality | Frontend section |
+| --- | --- | --- |
+| Open-Meteo | Air quality index and environmental pollutants | Dashboard |
+| Geoapify | Nearby recycling points, bicycle parking and bicycle rental locations | Challenges |
+
+### Backend connection
+
+The Angular frontend communicates with the HuellaGo REST API at:
+
+`http://localhost:8081`
+
+The environmental endpoints are:
+
+- `GET /ambiente/calidad-aire`
+- `GET /ambiente/puntos-sostenibles`
+
+External API credentials are managed exclusively by the backend.
+
+Both external integrations are implemented in the backend. Their integration into the existing Angular screens is currently under development.
+
