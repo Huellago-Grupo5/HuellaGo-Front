@@ -30,6 +30,14 @@ export class AuthService {
     return this.http.post<UserResponse>(`${this.apiUrl}/auth/register`, request);
   }
 
+  verifyEmail(correo: string, codigo: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/verificar-correo`, { correo, codigo });
+  }
+
+  resendEmailVerification(correo: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/reenviar-verificacion`, { correo });
+  }
+
   requestPasswordRecovery(request: PasswordRecoveryRequest): Observable<PasswordRecoveryResponse> {
     return this.http.post<PasswordRecoveryResponse>(
       `${this.apiUrl}/auth/recuperar-contrasena`,
@@ -41,7 +49,7 @@ export class AuthService {
     return this.http.post<{ mensaje: string }>(`${this.apiUrl}/auth/logout`, null);
   }
 
-  resetPassword(token: string, nuevaContrasena: string): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/auth/restablecer-contrasena`, { token, nuevaContrasena });
+  resetPassword(token: string, nuevaContrasena: string, correo?: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/restablecer-contrasena`, { token, nuevaContrasena, correo });
   }
 }

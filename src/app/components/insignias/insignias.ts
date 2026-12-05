@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
-import { finalize, timeout } from 'rxjs';
+import { finalize, forkJoin, timeout } from 'rxjs';
 import { Insignia, LogrosResumen } from '../../models/logros.model';
+import { RetoParticipacion } from '../../models/reto.model';
 import { InsigniasService } from '../../services/insignias.service';
 
 type PanelInsignias = 'insignias' | 'logros';
@@ -18,6 +19,8 @@ export class Insignias implements OnInit {
   panel: PanelInsignias = 'insignias';
   logros: LogrosResumen | null = null;
   completedChallengesAvailable = false;
+  completedChallenges: RetoParticipacion[] = [];
+  historyError = '';
   loading = true;
   error = '';
   constructor(private readonly api: InsigniasService) {}
@@ -33,13 +36,13 @@ export class Insignias implements OnInit {
       this.loading = true;
       this.error = '';
     }
-    this.api.getLogros().pipe(timeout({ first: 15000 }), finalize(() => {
+    forkJoin({ logros: this.api.getLogros().pipe(timeout({ first: 15000 })), retos: this.api.getRetosCompletados().pipe(timeout({ first: 15000 })) }).pipe(finalize(() => {
       this.requestInProgress = false;
       this.loading = false;
       this.cdr.markForCheck();
     })).subscribe({
-      next: logros => { this.logros = logros; this.error = ''; this.cdr.markForCheck(); },
-      error: error => { this.error = this.api.errorMessage(error); this.cdr.markForCheck(); },
+      next: data => { this.logros = data.logros; this.completedChallenges = data.retos; this.completedChallengesAvailable = true; this.error = ''; this.historyError = ''; this.cdr.markForCheck(); },
+      error: error => { this.error = this.api.errorMessage(error); this.historyError = this.api.errorMessage(error); this.cdr.markForCheck(); },
     });
   }
 
@@ -58,6 +61,12 @@ export class Insignias implements OnInit {
 
   progressFor(badge: Insignia): { current: number; target: number; unit: string } | null {
     if (badge.desbloqueada) return null;
+    const category = this.requiredChallengeCategory(badge);
+    if (category && this.completedChallengesAvailable) {
+      const current = this.completedChallenges.filter((item) => item.estado.toLowerCase() === 'completado'
+        && this.normalize(item.reto?.categoriaNombre ?? '').includes(category)).length;
+      return { current: Math.min(current, 1), target: 1, unit: 'retos' };
+    }
     if (badge.puntosRequeridos !== null && badge.puntosRequeridos > 0 && this.logros) {
       return {
         current: Math.min(this.logros.ecoPuntos, badge.puntosRequeridos),
@@ -66,6 +75,13 @@ export class Insignias implements OnInit {
       };
     }
     return null;
+  }
+
+  challengeCategoryProgress(badge: Insignia): number {
+    const category = this.requiredChallengeCategory(badge);
+    if (!category || !this.completedChallengesAvailable) return 0;
+    return Math.min(1, this.completedChallenges.filter((item) => item.estado.toLowerCase() === 'completado'
+      && this.normalize(item.reto?.categoriaNombre ?? '').includes(category)).length);
   }
 
   progressPercent(badge: Insignia): number {

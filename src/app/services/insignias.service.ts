@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiErrorResponse } from '../models/api-error-response.model';
 import { LogrosResumen } from '../models/logros.model';
+import { RetoParticipacion } from '../models/reto.model';
 
 @Injectable({ providedIn: 'root' })
 export class InsigniasService {
@@ -20,6 +21,13 @@ export class InsigniasService {
         throw new Error('La respuesta de logros no incluye los datos esperados.');
       }
       return response as LogrosResumen;
+    }));
+  }
+
+  getRetosCompletados(): Observable<RetoParticipacion[]> {
+    return this.http.get<unknown>(`${environment.apiUrl}/retos/completados`).pipe(map((body) => {
+      if (!Array.isArray(body)) throw new Error('La respuesta del historial de retos no tiene el formato esperado.');
+      return body as RetoParticipacion[];
     }));
   }
 

@@ -1,21 +1,25 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { Reto, RetoColectivo, RetoParticipacion } from '../../models/reto.model';
+import { AvanceReto, Reto, RetoColectivo, RetoParticipacion } from '../../models/reto.model';
 
 @Component({ selector: 'app-challenge-detail', standalone: false, templateUrl: './challenge-detail.html', styleUrl: './challenge-detail.css' })
 export class ChallengeDetail implements OnChanges {
   @Input() reto: Reto | null = null;
   @Input() colectivo: RetoColectivo | null = null;
   @Input() participation: RetoParticipacion | null = null;
+  @Input() progressHistory: AvanceReto[] = [];
+  @Input() historyLoading = false;
+  @Input() historyError = '';
   @Input() busy = false;
   @Output() close = new EventEmitter<void>();
   @Output() accept = new EventEmitter<Reto>();
   @Output() join = new EventEmitter<RetoColectivo>();
-  @Output() saveProgress = new EventEmitter<{ participation: RetoParticipacion; progress: number; collective: boolean }>();
+  @Output() saveProgress = new EventEmitter<{ participation: RetoParticipacion; quantity: number; collective: boolean }>();
   @Output() complete = new EventEmitter<void>();
-  progressDraft = 0;
+  @Output() retryHistory = new EventEmitter<void>();
+  quantityDraft: number | null = null;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['participation']) this.progressDraft = Number(this.participation?.progreso) || 0;
+    if (changes['participation']) this.quantityDraft = null;
   }
   difficultyClass(value: string | null): string {
     const difficulty = (value ?? '').toLocaleLowerCase('es');
@@ -43,8 +47,24 @@ export class ChallengeDetail implements OnChanges {
     return days > 0 ? `${days} ${days === 1 ? 'día' : 'días'}` : 'Fechas no disponibles';
   }
   progressPercent(value: number | null | undefined): number { return Math.max(0, Math.min(100, Number(value) || 0)); }
+  target(): number | null {
+    const value = Number(this.colectivo?.metaCantidad ?? this.reto?.metaCantidad ?? this.participation?.reto?.metaCantidad);
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  accumulated(): number { return Number(this.participation?.cantidadAcumulada) || 0; }
+  remaining(): number | null { const target = this.target(); return target === null ? null : Math.max(0, target - this.accumulated()); }
+  unit(): string { return this.colectivo?.unidadMedida ?? this.reto?.unidadMedida ?? this.participation?.reto?.unidadMedida ?? ''; }
+  canComplete(): boolean { return this.remaining() === 0 && this.progressPercent(this.participation?.progreso) >= 100; }
+  validQuantity(): boolean {
+    const value = this.quantityDraft;
+    const remaining = this.remaining();
+    return value !== null && Number.isFinite(value) && value > 0 && Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-7
+      && remaining !== null && remaining > 0 && value <= remaining;
+  }
   save(): void {
-    if (!this.participation || !Number.isFinite(this.progressDraft) || this.progressDraft < 0 || this.progressDraft > 100) return;
-    this.saveProgress.emit({ participation: this.participation, progress: this.progressDraft, collective: !!this.colectivo });
+    if (!this.participation || !this.validQuantity() || this.quantityDraft === null) return;
+    const remaining = this.remaining();
+    if (remaining == null || this.quantityDraft > remaining) return;
+    this.saveProgress.emit({ participation: this.participation, quantity: this.quantityDraft, collective: !!this.colectivo });
   }
 }

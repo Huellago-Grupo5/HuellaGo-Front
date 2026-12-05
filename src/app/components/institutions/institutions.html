@@ -1,43 +1,91 @@
-<main class="institution-page">
-  <header><p class="eyebrow">HuellaGo</p><h1>{{ 'institutions.title' | transloco }}</h1><p>{{ 'institutions.intro' | transloco }}</p></header>
+<main class="institution-page" *transloco="let t; prefix: 'institutions'">
+  <header><p class="eyebrow">HuellaGo</p><h1>{{ t('title') }}</h1><p>{{ t('intro') }}</p></header>
   <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
   <p class="notice success" *ngIf="message" role="status">{{ message }}</p>
-  <p *ngIf="loading">{{ 'institutions.loading' | transloco }}</p>
+  <p *ngIf="loading">{{ t('loading') }}</p>
   <section class="institution-card">
-    <h2>{{ 'institutions.mine' | transloco }}</h2>
-    <p *ngIf="!loading && !links.length">{{ 'institutions.empty' | transloco }}</p>
-    <label *ngIf="links.length">{{ 'institutions.select' | transloco }}
-      <select [ngModel]="selectedId" (ngModelChange)="select($event)"><option *ngFor="let link of links" [ngValue]="link.id">{{ link.nombre }} · {{ link.rol }}</option></select>
+    <h2>{{ t('myUniversity') }}</h2>
+    <label *ngIf="administratorAffiliations.length > 1">{{ t('selectAdminInstitution') }}
+      <select [ngModel]="selectedId" (ngModelChange)="select($event)"><option *ngFor="let link of administratorAffiliations" [ngValue]="link.id">{{ link.nombre }}</option></select>
     </label>
-    <p *ngIf="selected">{{ 'institutions.role' | transloco }}: <strong>{{ selected.rol }}</strong><span *ngIf="selected.grupo"> · {{ selected.grupo }}</span></p>
+    <p *ngIf="!loading && !currentUniversity">{{ t('empty') }}</p>
+    <ng-container *ngIf="currentUniversity as university">
+      <article class="campaign-row university-summary">
+        <strong>{{ university.nombre }} <span *ngIf="university.siglas">({{ university.siglas }})</span></strong>
+        <small>{{ t('affiliationStatus') }}: {{ t('active') }}</small>
+        <small *ngIf="university.fechaAfiliacion">{{ t('affiliatedOn') }}: {{ university.fechaAfiliacion | date:'mediumDate' }}</small>
+        <div class="university-metrics">
+          <span>{{ t('personalPoints') }}: <strong>{{ personalPointsUnavailable ? (t('dataUnavailable')) : (personalEcoPoints ?? '—') }}</strong></span>
+          <span>{{ t('universityRank') }}: <strong>{{ universityRankingUnavailable ? (t('dataUnavailable')) : (universityRanking?.posicion ?? '—') }}</strong><small *ngIf="universityRanking"> / {{ universityRanking.totalUniversidades }}</small></span>
+        </div>
+        <button type="button" *ngIf="!isAdmin" (click)="startChangingUniversity()">{{ t('changeUniversity') }}</button>
+      </article>
+    </ng-container>
+  </section>
+  <section class="institution-card university-ranking-card" aria-labelledby="university-ranking-title">
+    <h2 id="university-ranking-title">{{ t('universityRankingTitle') }}</h2>
+    <p *ngIf="universityRankingsLoading" role="status">{{ t('universityRankingLoading') }}</p>
+    <p class="notice error" *ngIf="universityRankingsError" role="alert">
+      {{ t('universityRankingError') }}
+      <button type="button" (click)="loadUniversityRankings()">{{ t('retry') }}</button>
+    </p>
+    <p *ngIf="!universityRankingsLoading && !universityRankingsError && !universityRankings.length">
+      {{ t('universityRankingEmpty') }}
+    </p>
+    <div class="university-ranking-table-wrap" *ngIf="universityRankings.length" role="region" [attr.aria-label]="t('universityRankingTitle')" tabindex="0">
+      <table class="university-ranking-table">
+        <thead><tr>
+          <th scope="col">{{ t('position') }}</th>
+          <th scope="col">{{ t('university') }}</th>
+          <th scope="col">{{ t('students') }}</th>
+          <th scope="col">{{ t('ecoPoints') }}</th>
+        </tr></thead>
+        <tbody><tr *ngFor="let row of universityRankings" [class.current-university]="row.universidadId === currentUniversity?.id">
+          <td>{{ row.posicion }}</td>
+          <td>{{ row.nombre }} <span *ngIf="row.siglas">({{ row.siglas }})</span><strong *ngIf="row.universidadId === currentUniversity?.id"> · {{ t('yourUniversity') }}</strong></td>
+          <td>{{ row.estudiantes | number }}</td>
+          <td class="university-points">{{ row.ecoPuntos | number }}</td>
+        </tr></tbody>
+      </table>
+    </div>
   </section>
   <section class="institution-card" *ngIf="isAdmin">
-    <h2>{{ 'institutions.panel' | transloco }}</h2><p>{{ 'institutions.aggregate' | transloco }}</p>
-    <section class="data-panels"><article class="metric-panel"><h3>{{ 'institutions.dashboard' | transloco }}</h3><p>{{ dashboard?.institucion?.nombre || selected?.nombre }}</p><div class="metrics"><div><strong>{{ dashboard?.resumen?.totalCampanas ?? '—' }}</strong><span>{{ 'institutions.totalCampaigns' | transloco }}</span></div><div><strong>{{ dashboard?.resumen?.activas ?? '—' }}</strong><span>{{ 'institutions.activeCampaigns' | transloco }}</span></div><div><strong>{{ dashboard?.resumen?.usuariosParticipantesUnicos ?? '—' }}</strong><span>{{ 'institutions.participants' | transloco }}</span></div><div><strong>{{ dashboard?.huellaPromedio?.promedioKgCo2eSemanal ?? '—' }}</strong><span>{{ 'institutions.averageFootprint' | transloco }} ({{ dashboard?.huellaPromedio?.unidad || 'kg CO₂e/semana' }})</span></div></div></article>
-      <article class="metric-panel"><h3>{{ 'institutions.ranking' | transloco }}</h3><p *ngIf="ranking?.mensaje">{{ ranking?.mensaje }}</p><p *ngIf="ranking?.miPosicion">{{ 'institutions.position' | transloco }}: {{ ranking?.miPosicion }}</p><table *ngIf="ranking?.participantes?.length"><thead><tr><th>#</th><th>{{ 'institutions.member' | transloco }}</th><th>{{ 'institutions.ecoPoints' | transloco }}</th><th>{{ 'institutions.level' | transloco }}</th></tr></thead><tbody><tr *ngFor="let member of ranking?.participantes"><td>{{ member.posicion }}</td><td>{{ member.nombreVisible }}</td><td>{{ member.ecoPuntos }}</td><td>{{ member.nivel }}</td></tr></tbody></table></article></section>
-    <article class="campaigns"><h3>{{ 'institutions.campaigns' | transloco }}</h3><p *ngIf="!campaigns.length">{{ 'institutions.noCampaigns' | transloco }}</p><article class="campaign-row" *ngFor="let campaign of campaigns"><strong>{{ campaign.nombre }}</strong><span>{{ campaign.objetivo }}</span><small>{{ campaign.fechaInicio }} – {{ campaign.fechaFin }} · {{ campaign.estado }}</small></article></article>
-    <form class="campaign-form" (ngSubmit)="createCampaign()"><h3>{{ 'institutions.createCampaign' | transloco }}</h3>
-      <label>{{ 'institutions.campaignName' | transloco }}<input name="campanaNombre" [(ngModel)]="campaign.nombre" maxlength="255" required></label>
-      <label>{{ 'institutions.campaignGoal' | transloco }}<input name="campanaObjetivo" [(ngModel)]="campaign.objetivo" maxlength="255" required></label>
-      <label>{{ 'institutions.campaignStart' | transloco }}<input name="campanaInicio" type="date" [(ngModel)]="campaign.fechaInicio" required></label>
-      <label>{{ 'institutions.campaignEnd' | transloco }}<input name="campanaFin" type="date" [(ngModel)]="campaign.fechaFin" required></label>
-      <button type="submit" [disabled]="saving">{{ 'institutions.createCampaign' | transloco }}</button>
+    <h2>{{ t('panel') }}</h2><p>{{ t('aggregate') }}</p><p *ngIf="adminLoading" role="status">{{ t('loadingAdmin') }}</p><button type="button" *ngIf="!adminLoading" (click)="refreshAdminData()">{{ t('retry') }}</button>
+    <section class="data-panels"><article class="metric-panel"><h3>{{ t('dashboard') }}</h3><p>{{ dashboard?.institucion?.nombre || selected?.nombre }}</p><div class="metrics"><div><strong>{{ dashboard?.resumen?.totalCampanas ?? '—' }}</strong><span>{{ t('totalCampaigns') }}</span></div><div><strong>{{ dashboard?.resumen?.activas ?? '—' }}</strong><span>{{ t('activeCampaigns') }}</span></div><div><strong>{{ dashboard?.resumen?.usuariosParticipantesUnicos ?? '—' }}</strong><span>{{ t('participants') }}</span></div><div><strong>{{ dashboard?.huellaPromedio?.promedioKgCo2eSemanal ?? '—' }}</strong><span>{{ t('averageFootprint') }} ({{ dashboard?.huellaPromedio?.unidad || 'kg CO₂e/semana' }})</span></div></div></article>
+      <article class="metric-panel"><h3>{{ t('ranking') }}</h3><p *ngIf="ranking?.mensaje">{{ ranking?.mensaje }}</p><p *ngIf="ranking?.miPosicion">{{ t('yourPosition') }}: {{ ranking?.miPosicion }}</p><table *ngIf="ranking?.participantes?.length"><thead><tr><th>#</th><th>{{ t('member') }}</th><th>{{ t('ecoPoints') }}</th><th>{{ t('level') }}</th></tr></thead><tbody><tr *ngFor="let member of ranking?.participantes"><td>{{ member.posicion }}</td><td>{{ member.nombreVisible }}</td><td>{{ member.ecoPuntos }}</td><td>{{ member.nivel }}</td></tr></tbody></table></article>
+      <article class="metric-panel impact-panel"><h3>{{ t('impact') }}</h3><p>{{ t('impactStatus') }}: <strong>{{ impact?.estado || '—' }}</strong></p><div class="metrics"><div><strong>{{ impact?.miembrosIncluidos ?? 0 }}</strong><span>{{ t('impactMembers') }}</span></div><div><strong>{{ impact?.variacionAbsolutaKgCo2eSemanal ?? '—' }}</strong><span>{{ t('absoluteChange') }} (kg CO₂e/semana)</span></div><div><strong>{{ impact?.variacionPorcentual ?? '—' }}<span *ngIf="impact?.variacionPorcentual != null">%</span></strong><span>{{ t('percentChange') }}</span></div></div><p *ngIf="impact?.limitaciones">{{ impact?.limitaciones }}</p></article>
+      <article class="metric-panel"><h3>{{ t('groupRanking') }}</h3><p *ngIf="groupRanking?.mensaje">{{ groupRanking?.mensaje }}</p><table *ngIf="groupRanking?.grupos?.length"><thead><tr><th>#</th><th>{{ t('groupName') }}</th><th>{{ t('type') }}</th><th>{{ t('ecoPoints') }}</th><th>{{ t('visibleMembers') }}</th></tr></thead><tbody><tr *ngFor="let row of groupRanking?.grupos"><td>{{ row.posicion }}</td><td>{{ row.nombre }}</td><td>{{ row.tipo }}</td><td>{{ row.ecoPuntos }}</td><td>{{ row.participantesVisibles }}</td></tr></tbody></table></article></section>
+    <form class="campaign-form" (ngSubmit)="createCampaign()"><h3>{{ t('createCampaign') }}</h3>
+      <label>{{ t('campaignName') }}<input name="campanaNombre" [(ngModel)]="campaign.nombre" maxlength="255" required></label>
+      <label>{{ t('campaignGoal') }}<input name="campanaObjetivo" [(ngModel)]="campaign.objetivo" maxlength="255" required></label>
+      <label>{{ t('campaignStart') }}<input name="campanaInicio" type="date" [(ngModel)]="campaign.fechaInicio" required></label>
+      <label>{{ t('campaignEnd') }}<input name="campanaFin" type="date" [(ngModel)]="campaign.fechaFin" required></label>
+      <label>{{ t('campaignTarget') }}<input name="campanaMeta" type="number" min="0.001" step="0.001" [(ngModel)]="campaign.metaCantidad" required></label>
+      <label>{{ t('campaignUnit') }}<input name="campanaUnidad" [(ngModel)]="campaign.unidadMedida" maxlength="60" required></label>
+      <button type="submit" [disabled]="saving">{{ t('createCampaign') }}</button>
     </form>
-    <article class="campaigns"><h3>{{ 'institutions.report' | transloco }}</h3><button type="button" (click)="loadReport()">{{ 'institutions.loadReport' | transloco }}</button><pre *ngIf="report">{{ report | json }}</pre></article>
-    <article class="campaigns"><h3>{{ 'institutions.groups' | transloco }}</h3><div class="campaign-row" *ngFor="let group of groups"><strong>{{ group.nombre }}</strong><span>{{ group.tipo }}</span></div><form class="campaign-form" (ngSubmit)="createGroup()"><h4>{{ 'institutions.createGroup' | transloco }}</h4><label>{{ 'institutions.type' | transloco }}<select name="groupType" [(ngModel)]="group.tipo"><option value="EQUIPO">{{ 'institutions.team' | transloco }}</option><option value="FACULTAD">{{ 'institutions.faculty' | transloco }}</option></select></label><label>{{ 'institutions.groupName' | transloco }}<input name="groupName" [(ngModel)]="group.nombre" maxlength="100" required></label><button type="submit" [disabled]="saving">{{ 'institutions.createGroup' | transloco }}</button></form><button type="button" (click)="createInvite()">{{ 'institutions.createInvite' | transloco }}</button><p *ngIf="invitation"><strong>{{ invitation.codigo }}</strong><small> · {{ 'institutions.expires' | transloco }} {{ invitation.venceEl | date:'medium' }}</small></p></article>
+    <article class="campaigns"><h3>{{ t('report') }}</h3><button type="button" (click)="loadReport()">{{ t('loadReport') }}</button> <button type="button" (click)="downloadReport()">{{ t('downloadReport') }}</button><pre *ngIf="report">{{ report | json }}</pre></article>
+    <article class="campaigns"><h3>{{ t('groups') }}</h3><div class="campaign-row" *ngFor="let group of groups"><strong>{{ group.nombre }}</strong><span>{{ group.tipo }}</span></div><form class="campaign-form" (ngSubmit)="createGroup()"><h4>{{ t('createGroup') }}</h4><label>{{ t('type') }}<select name="groupType" [(ngModel)]="group.tipo"><option value="EQUIPO">{{ t('team') }}</option><option value="FACULTAD">{{ t('faculty') }}</option></select></label><label>{{ t('groupName') }}<input name="groupName" [(ngModel)]="group.nombre" maxlength="100" required></label><button type="submit" [disabled]="saving">{{ t('createGroup') }}</button></form><button type="button" (click)="createInvite()">{{ t('createInvite') }}</button><p *ngIf="invitation"><strong>{{ invitation.codigo }}</strong><small> · {{ t('expires') }} {{ invitation.venceEl | date:'medium' }}</small></p></article>
   </section>
-  <section class="institution-card" *ngIf="!isAdmin">
-    <h2>{{ 'institutions.joinTitle' | transloco }}</h2><p>{{ 'institutions.joinHelp' | transloco }}</p><form (ngSubmit)="redeemInvite()"><label>{{ 'institutions.inviteCode' | transloco }}<input name="inviteCode" [(ngModel)]="invitationCode" maxlength="100" required></label><button type="submit" [disabled]="saving">{{ 'institutions.join' | transloco }}</button></form>
-  </section>
-  <section class="institution-card" *ngIf="!links.length">
-    <h2>{{ 'institutions.registerTitle' | transloco }}</h2><p>{{ 'institutions.registerHelp' | transloco }}</p>
-    <form (ngSubmit)="create()">
-      <label>{{ 'institutions.type' | transloco }}<select name="tipo" [(ngModel)]="draft.tipo"><option value="UNIVERSIDAD">{{ 'institutions.university' | transloco }}</option><option value="EMPRESA">{{ 'institutions.company' | transloco }}</option></select></label>
-      <label>{{ 'institutions.name' | transloco }}<input name="nombre" [(ngModel)]="draft.nombre" maxlength="150" required></label>
-      <label>{{ 'institutions.country' | transloco }}<input name="pais" [(ngModel)]="draft.pais" maxlength="2" required></label>
-      <label>{{ 'institutions.taxId' | transloco }}<input name="identificadorFiscal" [(ngModel)]="draft.identificadorFiscal" maxlength="30" required></label>
-      <label>{{ 'institutions.contact' | transloco }}<input name="correoContacto" type="email" [(ngModel)]="draft.correoContacto" maxlength="254" required></label>
-      <button type="submit" [disabled]="saving">{{ (saving ? 'institutions.registering' : 'institutions.register') | transloco }}</button>
+  <section class="institution-card student-affiliation" *ngIf="!isAdmin && (!currentUniversity || changingUniversity)">
+    <h2>{{ t('selectUniversity') }}</h2>
+    <p *ngIf="universitiesLoading" role="status">{{ t('loadingUniversities') }}</p>
+    <p class="notice error" *ngIf="universitiesError" role="alert">{{ universityLoadErrorMessage }} <button type="button" (click)="loadUniversities()">{{ t('retry') }}</button></p>
+    <label>{{ t('selectUniversity') }}
+      <select name="universityId" [(ngModel)]="universityId" [disabled]="universitiesLoading || !!universitiesError">
+        <option [ngValue]="null">{{ t('chooseUniversity') }}</option>
+        <option *ngFor="let university of universities" [ngValue]="university.id">{{ university.nombre }}{{ university.siglas ? ' (' + university.siglas + ')' : '' }} · {{ university.pais }}</option>
+      </select>
+    </label>
+    <p *ngIf="selectedUniversity as university" class="selected-university"><strong>{{ t('selectedUniversity') }}:</strong> {{ university.nombre }}</p>
+    <button type="button" [disabled]="saving || !universityId" (click)="joinUniversity()">{{ t('joinUniversity') }}</button>
+    <button type="button" class="text-button" *ngIf="changingUniversity" (click)="changingUniversity = false; universityId = currentUniversity?.id ?? null">{{ t('cancel') }}</button>
+    <button type="button" class="text-button" (click)="requestUniversityMode = !requestUniversityMode">{{ t('requestUniversity') }}</button>
+    <form *ngIf="requestUniversityMode" (ngSubmit)="submitUniversityRequest()">
+      <label>{{ t('universityName') }}<input name="requestUniversityName" [(ngModel)]="universityRequest.nombre" maxlength="180" required></label>
+      <label>{{ t('country') }}<input name="requestUniversityCountry" [(ngModel)]="universityRequest.pais" maxlength="2" pattern="[A-Za-z]{2}" required></label>
+      <label>{{ t('website') }}<input name="requestUniversityWebsite" type="url" [(ngModel)]="universityRequest.sitioWeb" maxlength="255" placeholder="https://" required></label>
+      <button type="submit" [disabled]="saving">{{ t('submitRequest') }}</button>
     </form>
   </section>
 </main>

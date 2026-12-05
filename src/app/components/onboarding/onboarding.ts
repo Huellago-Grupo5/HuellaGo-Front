@@ -125,7 +125,7 @@ export class Onboarding implements OnInit {
 
   private saveObjectiveSelection(): void {
     if (this.selectedObjectiveIds.size === 0) {
-      this.errorMessage = 'Selecciona al menos un objetivo ambiental.';
+      this.errorMessage = 'onboarding.objectiveSelectionError';
       return;
     }
     this.runSave(this.api.saveObjectives([...this.selectedObjectiveIds]), () => this.advance(1));
@@ -134,7 +134,7 @@ export class Onboarding implements OnInit {
   private saveTransport(): void {
     if (this.transportForm.invalid) {
       this.transportForm.markAllAsTouched();
-      this.errorMessage = 'Revisa los kilómetros (deben ser mayores que cero) y los días por semana.';
+      this.errorMessage = 'onboarding.transportDataError';
       return;
     }
     const usuarioId = this.tokenStorage.getUserId();
@@ -153,7 +153,7 @@ export class Onboarding implements OnInit {
   private saveEnergy(): void {
     if (this.energyForm.invalid) {
       this.energyForm.markAllAsTouched();
-      this.errorMessage = 'Revisa el tipo de vivienda, la cantidad de personas y la fuente de energía.';
+      this.errorMessage = 'onboarding.energyDataError';
       return;
     }
     const usuarioId = this.tokenStorage.getUserId();
@@ -172,7 +172,7 @@ export class Onboarding implements OnInit {
   private calculateFootprint(): void {
     if (this.foodWasteForm.invalid) {
       this.foodWasteForm.markAllAsTouched();
-      this.errorMessage = 'Completa los datos de alimentación y residuos.';
+      this.errorMessage = 'onboarding.foodWasteDataError';
       return;
     }
     const usuarioId = this.tokenStorage.getUserId();
@@ -337,18 +337,18 @@ export class Onboarding implements OnInit {
   }
 
   private sessionError(): void {
-    this.errorMessage = 'La sesión no contiene un usuario válido. Vuelve a iniciar sesión.';
+    this.errorMessage = 'onboarding.sessionInvalid';
   }
 
   private getErrorMessage(error: unknown): string {
-    if (error instanceof TimeoutError) return 'El backend tardó demasiado en responder. Comprueba la conexión e inténtalo de nuevo.';
+    if (error instanceof TimeoutError) return 'onboarding.requestTimeout';
     if (error instanceof Error && !(error instanceof HttpErrorResponse)) return error.message;
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 0) return 'No se pudo conectar con HuellaGo. Comprueba que el backend esté disponible.';
+      if (error.status === 0) return 'onboarding.connection';
       const body = error.error as ApiErrorResponse | null;
       if (body?.mensaje) return body.errores?.length ? `${body.mensaje}: ${body.errores.join(', ')}` : body.mensaje;
-      if (error.status === 409) return 'Estos datos ya estaban guardados. Recargamos el estado y puedes continuar.';
+      if (error.status === 409) return 'onboarding.saveConflict';
     }
-    return 'No se pudo guardar el paso. Revisa los datos e inténtalo de nuevo.';
+    return 'onboarding.saveError';
   }
 }

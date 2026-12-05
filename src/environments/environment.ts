@@ -1,4 +1,6 @@
+import { configuredApiUrl } from './api-url';
+
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8081',
+  apiUrl: configuredApiUrl('http://localhost:8081'),
 };

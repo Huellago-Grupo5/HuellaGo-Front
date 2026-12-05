@@ -1,0 +1,11 @@
+.student-affiliation form{display:grid;gap:8px;max-width:520px}
+.student-affiliation .text-button{margin:14px 0;padding:8px 0;background:transparent;color:#16834b;text-align:left}
+.student-affiliation input:focus,.student-affiliation select:focus{outline:3px solid #16834b33;border-color:#16834b}
+.student-affiliation .selected-university{margin:8px 0;color:var(--text-secondary,#53635a)}
+.student-affiliation .invite-secondary{margin-top:18px;padding-top:14px;border-top:1px solid var(--border-color,#dce7e0)}
+.student-affiliation .invite-secondary summary{color:var(--text-secondary,#53635a);cursor:pointer;font-weight:600}
+.student-affiliation .invite-secondary form{margin-top:10px}
+.student-affiliation .notice button{margin-left:8px;padding:7px 10px}
+.university-summary .university-metrics{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 0;color:var(--text-secondary,#53635a)}
+.university-summary .university-metrics strong{color:var(--text-primary,#173b27)}
+.student-affiliation>button{margin:8px 10px 4px 0}

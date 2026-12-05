@@ -63,8 +63,11 @@
           </button>
         </form>
 
-        <p class="auth-notice error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
-        <p class="auth-notice" role="status" *ngIf="successMessage">{{ successMessage }}</p>
+        <p class="auth-notice error" role="alert" *ngIf="errorMessage">{{ errorMessage | transloco }}</p>
+        <button class="forgot" type="button" *ngIf="verificationRequired" [disabled]="resendLoading" (click)="resendVerification()">
+          {{ (resendLoading ? 'auth.sendingVerificationCode' : 'auth.sendVerificationCode') | transloco }}
+        </button>
+        <p class="auth-notice" role="status" *ngIf="successMessage">{{ successMessage | transloco }}</p>
 
         <p class="bottom-link">
           {{ 'auth.noAccount' | transloco }}
@@ -92,10 +95,15 @@
     aria-labelledby="forgot-title"
     (click)="$event.stopPropagation()"
   >
-    <h2 id="forgot-title">{{ (forgotError ? 'auth.reviewEmail' : 'auth.recover') | transloco }}</h2>
+    <h2 id="forgot-title">{{ (forgotError || forgotErrorKey ? 'auth.reviewEmail' : 'auth.recover') | transloco }}</h2>
+    <label class="forgot-email-label" for="recovery-email">{{ 'auth.email' | transloco }}</label>
+    <input id="recovery-email" type="email" [formControl]="form.controls.correo" autocomplete="email" [attr.aria-invalid]="form.controls.correo.invalid && form.controls.correo.touched" />
+    <p class="form-error" *ngIf="form.controls.correo.touched && form.controls.correo.invalid">{{ 'auth.emailInvalid' | transloco }}</p>
     <p *ngIf="forgotLoading">{{ 'auth.sending' | transloco }}</p>
-    <p *ngIf="forgotMessage">{{ forgotMessage }}</p>
-    <p class="form-error" role="alert" *ngIf="forgotError">{{ forgotError }}</p>
-    <button class="btn-primary" type="button" (click)="closeForgotPassword()">{{ 'auth.understood' | transloco }}</button>
+    <p *ngIf="forgotMessage" role="status">{{ forgotMessage | transloco }}</p>
+    <p class="form-error" role="alert" *ngIf="forgotError || forgotErrorKey">{{ forgotError || (forgotErrorKey | transloco) }}</p>
+    <button class="btn-primary" type="button" *ngIf="!forgotRequested" [disabled]="forgotLoading" (click)="requestPasswordRecovery()">{{ (forgotLoading ? 'auth.sending' : 'auth.sendRecoveryCode') | transloco }}</button>
+    <button class="btn-primary" type="button" *ngIf="forgotRequested" (click)="enterRecoveryCode()">{{ 'auth.enterRecoveryCode' | transloco }}</button>
+    <button class="forgot-close" type="button" (click)="closeForgotPassword()">{{ 'auth.understood' | transloco }}</button>
   </section>
 </div>

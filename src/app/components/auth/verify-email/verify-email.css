@@ -1,0 +1,1 @@
+.text-button{display:block;margin:1rem auto 0;border:0;background:transparent;color:var(--color-primary,#168044);font-weight:700;cursor:pointer}.text-button:disabled{opacity:.55;cursor:wait}.auth-notice.success{color:#177245}

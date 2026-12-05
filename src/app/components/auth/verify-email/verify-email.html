@@ -1,0 +1,13 @@
+<main class="auth-page"><div class="auth-container"><section class="auth-card"><div class="auth-form">
+  <a routerLink="/login" class="back-btn" [attr.aria-label]="'auth.backToLogin' | transloco"><img src="assets/images/Flecha.png" alt="" /></a>
+  <h1>{{ 'auth.verifyEmailTitle' | transloco }}</h1><p class="auth-intro">{{ 'auth.verifyEmailIntro' | transloco }}</p>
+  <form class="auth-fields" [formGroup]="form" (ngSubmit)="verify()" *ngIf="!verified">
+    <label for="verify-email">{{ 'auth.email' | transloco }}</label><input id="verify-email" type="email" autocomplete="email" formControlName="correo" />
+    <label for="verify-code">{{ 'auth.verificationCode' | transloco }}</label><input id="verify-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" formControlName="codigo" />
+    <small *ngIf="form.controls.codigo.touched && form.controls.codigo.invalid">{{ 'auth.verificationCodeInvalid' | transloco }}</small>
+    <button class="btn-primary" type="submit" [disabled]="verifying || resending">{{ (verifying ? 'auth.verifying' : 'auth.verifyEmailAction') | transloco }}</button>
+  </form>
+  <p class="auth-notice error" role="alert" *ngIf="error || errorKey">{{ error || (errorKey | transloco) }}</p><p class="auth-notice success" role="status" *ngIf="messageKey">{{ messageKey | transloco }}</p>
+  <button class="text-button" type="button" *ngIf="!verified" [disabled]="verifying || resending" (click)="resend()">{{ (resending ? 'auth.sendingVerificationCode' : 'auth.resendVerification') | transloco }}</button>
+  <button class="btn-primary" type="button" *ngIf="verified" (click)="goLogin()">{{ 'auth.login' | transloco }}</button>
+</div><div class="auth-image"><img src="assets/images/Planeta.png" alt="" /></div></section></div></main>

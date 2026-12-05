@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -7,7 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { TimeoutError, finalize, timeout } from 'rxjs';
 import { ApiErrorResponse } from '../../../models/api-error-response.model';
 import { AuthService } from '../../../services/auth.service';
 import { securePassword } from '../../../validators/secure-password.validator';
@@ -25,6 +25,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   styleUrl: './register.css',
 })
 export class Register {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(FormBuilder);
   readonly form = this.formBuilder.nonNullable.group(
     {
@@ -56,6 +57,8 @@ export class Register {
 
   loading = false;
   errorMessage = '';
+  errorMessageKey = '';
+  existingAccountEmail = '';
 
   constructor(
     private readonly authService: AuthService,
@@ -63,7 +66,10 @@ export class Register {
   ) {}
 
   submit(): void {
+    if (this.loading) return;
     this.errorMessage = '';
+    this.errorMessageKey = '';
+    this.existingAccountEmail = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -78,22 +84,43 @@ export class Register {
         correo: correo.trim(),
         contrasena,
       })
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        timeout({ first: 20000 }),
+        finalize(() => { this.loading = false; this.changeDetector.markForCheck(); }),
+      )
       .subscribe({
         next: () => {
-          void this.router.navigate(['/login'], { queryParams: { registrado: '1' } });
+          void this.router.navigate(['/verificar-correo'], { queryParams: { correo: correo.trim() } });
         },
         error: (error: unknown) => {
-          this.errorMessage = this.getErrorMessage(error);
+          if (error instanceof HttpErrorResponse && error.status === 409) {
+            this.existingAccountEmail = correo.trim();
+            this.errorMessageKey = 'auth.emailAlreadyRegistered';
+            this.changeDetector.markForCheck();
+            return;
+          }
+          const message = this.getErrorMessage(error);
+          if (message.startsWith('auth.')) this.errorMessageKey = message;
+          else this.errorMessage = message;
+          this.changeDetector.markForCheck();
         },
       });
   }
 
+  continueToVerification(): void {
+    if (!this.existingAccountEmail) return;
+    void this.router.navigate(['/verificar-correo'], {
+      queryParams: { correo: this.existingAccountEmail },
+    });
+  }
+
   private getErrorMessage(error: unknown): string {
+    if (error instanceof TimeoutError) return 'auth.registrationTimeout';
     if (error instanceof HttpErrorResponse) {
       if (error.status === 0) {
-        return 'No se pudo conectar con HuellaGo. Comprueba que el backend esté disponible.';
+        return 'auth.serverUnavailable';
       }
+      if (error.status === 503) return 'auth.registrationMailUnavailable';
 
       const body = error.error as ApiErrorResponse | null;
       if (body?.mensaje) {
@@ -101,6 +128,6 @@ export class Register {
       }
     }
 
-    return 'No se pudo crear la cuenta. Inténtalo de nuevo.';
+    return 'auth.registrationError';
   }
 }

@@ -958,3 +958,117 @@ html[data-theme='oscuro'] body .app-frame .workspace .ranking-page .table-card t
 html[data-theme='oscuro'] body .app-frame .workspace .ranking-page .table-card tbody tr.user-row .level-pill { color: #ffffff; }
 html[data-theme='oscuro'] body .app-frame .workspace .ranking-page .table-card tbody tr.user-row .level-pill { background-color: #166534; }
 html[data-theme='oscuro'] body .app-frame .workspace .ranking-page .table-card tbody tr.user-row .points-cell { color: #4ade80; }
+
+/* Institutional pages: component-scoped dark surfaces and controls use the shared theme tokens. */
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .institution-card,
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .data-panels article,
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .campaign-form,
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .metrics>div {
+  background-color:var(--hg-surface);
+  border-color:var(--hg-border);
+  color:var(--hg-text-primary);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .data-panels article,
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .campaign-form,
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .metrics>div {background-color:var(--hg-surface-raised)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page :is(h1,h2,h3,h4,strong,b) {color:var(--hg-text)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page :is(p,small,label,span,td,th,li) {color:var(--hg-text-secondary)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-metrics strong {color:var(--hg-green)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .notice.error {
+  background-color:var(--hg-error-bg);
+  border-color:var(--hg-error-border);
+  color:var(--hg-error-text);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .notice.error :is(span,strong) {color:var(--hg-error-text)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .notice.success {
+  background-color:var(--hg-success-bg);
+  border-color:var(--hg-success-border);
+  color:var(--hg-success-text);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .notice.success :is(span,strong) {color:var(--hg-success-text)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table-wrap {
+  background-color:var(--hg-surface-inset);
+  border-color:var(--hg-border);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page table.university-ranking-table {
+  background-color:var(--hg-surface);
+  border-color:var(--hg-border);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table :is(th,td) {
+  background-color:var(--hg-surface);
+  border-color:var(--hg-border);
+  color:var(--hg-text-primary);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table th {
+  background-color:var(--hg-surface-inset);
+  color:var(--hg-text);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table tbody tr:nth-child(odd) td {background-color:var(--hg-surface-raised)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table tbody tr:hover td {background-color:var(--hg-surface-hover)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table tbody tr.current-university td {background-color:var(--hg-surface-selected);color:var(--hg-text)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table .university-points,
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .university-ranking-table tr.current-university :is(.university-points,strong) {color:var(--hg-green)}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .institution-card button:not(.text-button) {
+  background-color:color-mix(in srgb,var(--hg-button-primary) 80%,var(--hg-page));
+  border:1px solid var(--hg-green);
+  color:var(--hg-text);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .institution-card button:not(.text-button):hover:not(:disabled) {
+  background-color:color-mix(in srgb,var(--hg-button-primary) 81%,var(--hg-page));
+  border-color:var(--hg-green);
+  color:var(--hg-text);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .institution-card button.text-button {
+  background-color:transparent;
+  border-color:transparent;
+  color:var(--hg-green);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .institution-card button.text-button:hover:not(:disabled) {
+  background-color:var(--hg-surface-hover);
+  color:var(--hg-text);
+}
+html[data-theme='oscuro'] body .app-frame .workspace .institution-page .institution-card button:focus-visible {
+  outline:2px solid var(--hg-focus);
+  outline-offset:2px;
+}
+
+/* Dark theme for the public landing, scoped to Home. */
+
+html[data-theme='oscuro'] body .home-page{background:#121212;color:#f5f5f5}
+html[data-theme='oscuro'] body .home-page .home-header,html[data-theme='oscuro'] body .home-page footer{background:#1e1e1e;border-color:#333;color:#bdbdbd}
+html[data-theme='oscuro'] body .home-page .home-brand,html[data-theme='oscuro'] body .home-page .hero h1,html[data-theme='oscuro'] body .home-page .section-title h2,html[data-theme='oscuro'] body .home-page .closing h2,html[data-theme='oscuro'] body .home-page .steps-grid h3,html[data-theme='oscuro'] body .home-page .feature-card h3{color:#fff}
+html[data-theme='oscuro'] body .home-page .hero,html[data-theme='oscuro'] body .home-page .closing{background:#181818}
+html[data-theme='oscuro'] body .home-page .steps-grid article,html[data-theme='oscuro'] body .home-page .feature-card{background:#1e1e1e;border-color:#333;box-shadow:0 9px 28px #0004}
+html[data-theme='oscuro'] body .home-page .hero-copy>p,html[data-theme='oscuro'] body .home-page .section-title>p,html[data-theme='oscuro'] body .home-page .closing p,html[data-theme='oscuro'] body .home-page .steps-grid p,html[data-theme='oscuro'] body .home-page .feature-card p,html[data-theme='oscuro'] body .home-page .trust-note,html[data-theme='oscuro'] body .home-page .home-header nav a,html[data-theme='oscuro'] body .home-page .sign-in{color:#bdbdbd}
+html[data-theme='oscuro'] body .home-page .step-icon,html[data-theme='oscuro'] body .home-page .feature-icon{background:#26372b}
+html[data-theme='oscuro'] body .home-page .features-cta,html[data-theme='oscuro'] body .home-page .eyebrow{color:#4ade80}
+html[data-theme='oscuro'] body .home-page .secondary{background:#262626;border-color:#484848;color:#f5f5f5}
+html[data-theme='oscuro'] body .home-page .mobile-menu-toggle{background:#262626;border-color:#484848;color:#fff}
+html[data-theme='oscuro'] body .home-page .home-header nav{background:#1e1e1e;border-color:#333}
+html[data-theme='oscuro'] body .home-page :is(a,button):focus-visible{outline-color:#4ade80}
+
+/* Dedicated university section on the public landing. */
+.home-page .institutions-preview{max-width:1160px;margin:0 auto 92px;padding:42px 42px;display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:48px;border:1px solid #e2ece5;border-radius:22px;background:linear-gradient(125deg,#f2f8f3,#fff)}
+.home-page .institutions-copy{max-width:540px}
+.home-page .institutions-copy h2{margin:0;color:#183a2b;font-size:clamp(1.9rem,3vw,2.7rem);letter-spacing:-.035em;line-height:1.15}
+.home-page .institutions-copy>p{color:#65776b;font-size:1rem;line-height:1.75}
+.home-page .institutions-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.home-page .university-preview-card{padding:22px;border:1px solid #e2ece5;border-radius:18px;background:#fff;box-shadow:0 14px 36px #183d2a12}
+.home-page .university-preview-heading,.home-page .university-preview-row{display:flex;align-items:center;gap:14px}
+.home-page .university-preview-heading{padding-bottom:18px;border-bottom:1px solid #e9efeb}
+.home-page .university-preview-heading>span{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#edf8ef;font-size:1.35rem}
+.home-page .university-preview-heading div,.home-page .university-preview-row div{display:grid;gap:4px}
+.home-page .university-preview-heading strong,.home-page .university-preview-row strong{color:#234330;font-size:.96rem}
+.home-page .university-preview-heading small,.home-page .university-preview-row small{color:#718077;font-size:.82rem;line-height:1.45}
+.home-page .university-preview-row{padding-top:18px}
+.home-page .preview-symbol{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#edf8ef;color:#168148;font-weight:800}
+html[data-theme='oscuro'] body .home-page .institutions-preview{background:linear-gradient(125deg,#181818,#1e1e1e);border-color:#333}
+html[data-theme='oscuro'] body .home-page .institutions-copy h2{color:#fff}
+html[data-theme='oscuro'] body .home-page .institutions-copy>p{color:#bdbdbd}
+html[data-theme='oscuro'] body .home-page .university-preview-card{background:#1e1e1e;border-color:#333;box-shadow:0 14px 36px #0005}
+html[data-theme='oscuro'] body .home-page .university-preview-heading{border-color:#333}
+html[data-theme='oscuro'] body .home-page .university-preview-heading strong,html[data-theme='oscuro'] body .home-page .university-preview-row strong{color:#fff}
+html[data-theme='oscuro'] body .home-page .university-preview-heading small,html[data-theme='oscuro'] body .home-page .university-preview-row small{color:#bdbdbd}
+html[data-theme='oscuro'] body .home-page .university-preview-heading>span,html[data-theme='oscuro'] body .home-page .preview-symbol{background:#26372b;color:#4ade80}
+@media(max-width:850px){.home-page .institutions-preview{margin-right:24px;margin-left:24px;padding:32px;gap:28px}}
+@media(max-width:620px){.home-page .institutions-preview{margin:0 16px 54px;padding:24px 20px;grid-template-columns:1fr;gap:24px}.home-page .institutions-actions{flex-direction:column;align-items:stretch}.home-page .institutions-actions a{width:100%;box-sizing:border-box}}

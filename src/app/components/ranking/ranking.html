@@ -47,7 +47,7 @@
       <h2>{{ 'ranking.yourPosition' | transloco }}</h2>
       <div class="position-number">{{ ownParticipant ? '#' + ownParticipant.posicion : '#—' }}</div>
       <p>{{ ownParticipant ? ('ranking.of' | transloco:{ count: participants.length }) : ('ranking.unknownPosition' | transloco) }}</p>
-      <span>{{ positionMessage }}</span>
+      <span>{{ positionMessage | transloco }}</span>
       <a routerLink="/retos">{{ 'ranking.challenges' | transloco }}</a>
     </section>
 

@@ -14,7 +14,7 @@
     <nav class="tabs" [attr.aria-label]="'challenges.tabs' | transloco">
       <button type="button" class="tab" [class.active]="tab === 'disponible'" (click)="setTab('disponible')"><span class="tab-icon">♧</span>{{ 'challenges.available' | transloco }} <span class="tab-count">{{ availableRetos.length }}</span></button>
       <button type="button" class="tab" [class.active]="tab === 'activo'" (click)="setTab('activo')"><span class="tab-icon">◷</span>{{ 'challenges.active' | transloco }} <span class="tab-count">{{ activeIndividuals.length + activeCollectives.length + unlinkedActiveCount }}</span></button>
-      <button type="button" class="tab" [class.active]="tab === 'completado'" (click)="setTab('completado')"><span class="tab-icon">✓</span>{{ 'challenges.completed' | transloco }} <span class="tab-count">{{ summary?.retosCompletados ?? '—' }}</span></button>
+      <button type="button" class="tab" [class.active]="tab === 'completado'" (click)="setTab('completado')"><span class="tab-icon">✓</span>{{ 'challenges.completed' | transloco }} <span class="tab-count">{{ completedError ? '—' : completedRetos.length }}</span></button>
       <button type="button" class="tab" [class.active]="tab === 'colectivos'" (click)="setTab('colectivos')"><span class="tab-icon">♧</span>{{ 'challenges.collective' | transloco }} <span class="tab-count">{{ colectivos.length }}</span></button>
     </nav>
 
@@ -48,14 +48,15 @@
     </div>
 
     <div class="cards-panel" *ngIf="tab === 'completado'">
-      <p class="data-note">{{ 'challenges.completedHistoryUnavailable' | transloco }}</p>
+      <p class="notice error" *ngIf="completedError" role="alert">{{ completedError }} <button type="button" (click)="loadData()">{{ 'challenges.retry' | transloco }}</button></p>
       <section class="cards-grid" *ngIf="completedRetos.length">
-        <article class="reto-card completed-card" *ngFor="let item of completedRetos"><div class="reto-card-image"><img [src]="item.reto ? retoImage(item.reto) : 'assets/images/hojascarlos.png'" alt="" /><span class="completed-pill">✓ {{ 'challenges.completedBadge' | transloco }}</span><span class="points" *ngIf="item.reto?.puntosRecompensa != null">+{{ item.reto?.puntosRecompensa }} ✦</span></div><div class="reto-card-body"><div class="category-label">{{ item.reto?.categoriaNombre || ('challenges.category' | transloco) }}</div><h2>{{ item.reto?.titulo || ('challengeDetail.unknownTitle' | transloco) + ' #' + item.participacion.retoId }}</h2><p *ngIf="item.reto">{{ item.reto.descripcion }}</p><div class="reto-card-footer"><span>{{ item.participacion.fechaCompletado | date:'mediumDate' }}</span><span class="reward-label" *ngIf="item.reto?.puntosRecompensa != null">{{ 'challenges.ecoPointsLabel' | transloco:{ points: item.reto?.puntosRecompensa } }}</span></div></div></article>
+        <article class="reto-card completed-card" *ngFor="let item of completedRetos"><div class="reto-card-image"><img *ngIf="item.reto as reto" [src]="retoImage(reto)" alt="" /><span class="completed-pill">✓ {{ 'challenges.completedBadge' | transloco }}</span><span class="points" *ngIf="item.reto?.puntosRecompensa != null">+{{ item.reto?.puntosRecompensa }} ✦</span></div><div class="reto-card-body"><div class="category-label">{{ item.reto?.categoriaNombre || ('challenges.category' | transloco) }}</div><h2>{{ item.reto?.titulo || ('challengeDetail.unknownTitle' | transloco) + ' #' + item.retoId }}</h2><p *ngIf="item.reto">{{ item.reto.descripcion }}</p><div class="reto-card-footer"><span>{{ item.fechaCompletado | date:'mediumDate' }}</span><span class="reward-label" *ngIf="item.reto?.puntosRecompensa != null">{{ 'challenges.ecoPointsLabel' | transloco:{ points: item.reto?.puntosRecompensa } }}</span></div></div></article>
       </section>
+      <div class="empty-card compact" *ngIf="!completedError && !completedRetos.length"><span>✓</span><h2>{{ 'challenges.noCompleted' | transloco }}</h2></div>
     </div>
 
     <app-collective-challenges *ngIf="tab === 'colectivos'" [retos]="visibleCollectives" [participaciones]="participaciones" [busy]="busy" [errorMessage]="collectiveError" (join)="joinCollective($event)" (open)="openCollective($event.reto,$event.participation)"></app-collective-challenges>
   </ng-container>
 
-  <app-challenge-detail *ngIf="selectedReto || selectedCollective || selectedParticipation" [reto]="selectedReto" [colectivo]="selectedCollective" [participation]="selectedParticipation" [busy]="busy" (close)="closeDetails()" (accept)="acceptReto($event)" (join)="joinCollective($event)" (saveProgress)="updateProgress($event)" (complete)="completeReto()"></app-challenge-detail>
+  <app-challenge-detail *ngIf="selectedReto || selectedCollective || selectedParticipation" [reto]="selectedReto" [colectivo]="selectedCollective" [participation]="selectedParticipation" [progressHistory]="progressHistory" [historyLoading]="progressHistoryLoading" [historyError]="progressHistoryError" [busy]="busy" (close)="closeDetails()" (accept)="acceptReto($event)" (join)="joinCollective($event)" (saveProgress)="updateProgress($event)" (complete)="completeReto()" (retryHistory)="retryProgressHistory()"></app-challenge-detail>
 </main>

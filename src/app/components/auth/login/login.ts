@@ -1,9 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, switchMap } from 'rxjs';
-import { ApiErrorResponse } from '../../../models/api-error-response.model';
+import { TimeoutError, finalize, switchMap, tap, timeout } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { OnboardingService } from '../../../services/onboarding.service';
 
@@ -14,6 +13,7 @@ import { OnboardingService } from '../../../services/onboarding.service';
   styleUrl: './login.css',
 })
 export class Login implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(FormBuilder);
   readonly form = this.formBuilder.nonNullable.group({
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
@@ -22,11 +22,15 @@ export class Login implements OnInit {
 
   loading = false;
   errorMessage = '';
+  verificationRequired = false;
+  resendLoading = false;
   successMessage = '';
   forgotModalOpen = false;
   forgotLoading = false;
   forgotMessage = '';
   forgotError = '';
+  forgotErrorKey = '';
+  forgotRequested = false;
 
   constructor(
     private readonly authService: AuthService,
@@ -37,81 +41,130 @@ export class Login implements OnInit {
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('registrado') === '1') {
-      this.successMessage = 'Tu cuenta se creó correctamente. Ya puedes iniciar sesión.';
+      this.successMessage = 'auth.registrationComplete';
     }
     if (this.route.snapshot.queryParamMap.get('revisarSesion') === '1') {
-      this.errorMessage = 'No se pudo verificar tu progreso. Inicia sesión otra vez cuando el backend esté disponible.';
+      this.errorMessage = 'auth.sessionCheckFailed';
     }
     if (this.route.snapshot.queryParamMap.get('correoActualizado') === '1') {
-      this.successMessage = 'Tu correo se actualizó. Inicia sesión con tu nuevo correo.';
+      this.successMessage = 'auth.sessionRenewed';
     }
   }
 
   submit(): void {
+    if (this.loading) return;
     this.errorMessage = '';
     this.successMessage = '';
+    this.verificationRequired = false;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
     this.loading = true;
+    let authenticationSucceeded = false;
     this.authService
-      .login(this.form.getRawValue())
-      .pipe(switchMap(() => this.onboardingService.getInitialState()))
+      .login(this.form.getRawValue()).pipe(timeout({ first: 15000 }), tap(() => authenticationSucceeded = true))
+      .pipe(switchMap(() => this.onboardingService.getInitialState().pipe(timeout({ first: 15000 }))))
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: (state) => {
           void this.router.navigate([state.complete ? '/dashboard' : '/onboarding']);
         },
         error: (error: unknown) => {
-          this.errorMessage = this.getErrorMessage(error, 'No se pudo iniciar sesión.');
+          const status = error instanceof HttpErrorResponse ? error.status : 0;
+          this.verificationRequired = !authenticationSucceeded && status === 403;
+          this.errorMessage = authenticationSucceeded
+            ? (status === 0 ? loginErrorMessage(error) : 'auth.loginUnexpected')
+            : loginErrorMessage(error);
         },
+      });
+  }
+
+  resendVerification(): void {
+    const correo = this.form.controls.correo.value.trim();
+    if (this.resendLoading || this.form.controls.correo.invalid) {
+      this.form.controls.correo.markAsTouched();
+      return;
+    }
+    this.resendLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.authService.resendEmailVerification(correo)
+      .pipe(finalize(() => (this.resendLoading = false)))
+      .subscribe({
+        next: () => void this.router.navigate(['/verificar-correo'], { queryParams: { correo } }),
+        error: () => { this.errorMessage = 'auth.verificationRequestError'; },
       });
   }
 
   openForgotPassword(): void {
     this.forgotModalOpen = true;
     this.forgotError = '';
+    this.forgotErrorKey = '';
     this.forgotMessage = '';
+    this.forgotRequested = false;
+  }
 
+  requestPasswordRecovery(): void {
+    if (this.forgotLoading || this.forgotRequested) return;
     const correo = this.form.controls.correo.value.trim();
     if (!correo || this.form.controls.correo.invalid) {
-      this.forgotError = 'Escribe un correo válido en el formulario y vuelve a intentarlo.';
+      this.form.controls.correo.markAsTouched();
+      this.forgotErrorKey = 'auth.forgotEmailRequired';
       return;
     }
 
+    this.forgotError = '';
+    this.forgotErrorKey = '';
+    this.forgotMessage = '';
     this.forgotLoading = true;
     this.authService
       .requestPasswordRecovery({ correo })
-      .pipe(finalize(() => (this.forgotLoading = false)))
+      .pipe(
+        timeout({ first: 20000 }),
+        finalize(() => { this.forgotLoading = false; this.changeDetector.markForCheck(); }),
+      )
       .subscribe({
-        next: (response) => {
-          this.forgotMessage = response.mensaje;
+        next: () => {
+          this.forgotMessage = 'auth.recoveryRequestAccepted';
+          this.forgotRequested = true;
+          this.changeDetector.markForCheck();
         },
         error: (error: unknown) => {
-          this.forgotError = this.getErrorMessage(
-            error,
-            'No se pudo solicitar la recuperación. Inténtalo de nuevo más tarde.',
-          );
+          this.forgotErrorKey = passwordRecoveryErrorMessage(error);
+          this.changeDetector.markForCheck();
         },
       });
   }
 
+  enterRecoveryCode(): void {
+    const correo = this.form.controls.correo.value.trim();
+    void this.router.navigate(['/restablecer-contrasena'], { queryParams: { correo } });
+    this.closeForgotPassword();
+  }
+
   closeForgotPassword(): void {
     this.forgotModalOpen = false;
+    this.forgotRequested = false;
   }
 
-  private getErrorMessage(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse) {
-      if (error.status === 0) {
-        return 'No se pudo conectar con HuellaGo. Comprueba que el backend esté disponible.';
-      }
+}
 
-      const body = error.error as ApiErrorResponse | null;
-      if (body?.mensaje) return body.errores?.length ? `${body.mensaje}: ${body.errores.join(', ')}` : body.mensaje;
-    }
+export function passwordRecoveryErrorMessage(error: unknown): string {
+  if (error instanceof TimeoutError) return 'auth.recoveryTimeout';
+  if (!(error instanceof HttpErrorResponse)) return 'auth.passwordRecoveryError';
+  if (error.status === 0) return 'auth.serverUnavailable';
+  if (error.status === 503) return 'auth.recoveryMailUnavailable';
+  if (error.status === 429) return 'auth.recoveryRateLimited';
+  return 'auth.passwordRecoveryError';
+}
 
-    return fallback;
-  }
+export function loginErrorMessage(error: unknown): string {
+  if (error instanceof TimeoutError) return 'auth.loginConnectionError';
+  if (!(error instanceof HttpErrorResponse)) return 'auth.loginUnexpected';
+  if (error.status === 0) return 'auth.loginConnectionError';
+  if (error.status === 401) return 'auth.loginInvalidCredentials';
+  if (error.status === 403) return 'auth.emailVerificationRequired';
+  return 'auth.loginUnexpected';
 }

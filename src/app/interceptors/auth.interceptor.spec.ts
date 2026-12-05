@@ -7,14 +7,14 @@ import { LanguageService } from '../services/language.service';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {
-  async function interceptedRequest(url: string, token: string | null, language: string) {
+  async function interceptedRequest(url: string, token: string | null, language: string, method = 'GET') {
     const injector = Injector.create({ providers: [
       { provide: AuthTokenService, useValue: { getToken: () => token } },
       { provide: LanguageService, useValue: { active: language } },
     ] });
     let forwarded: HttpRequest<unknown> | undefined;
     await firstValueFrom(runInInjectionContext(injector, () => authInterceptor(
-      new HttpRequest('GET', url),
+      new HttpRequest(method, url, method === 'POST' ? {} : null),
       (request) => { forwarded = request; return of(new HttpResponse({ status: 200 })); },
     )));
     injector.destroy();
@@ -25,6 +25,12 @@ describe('authInterceptor', () => {
     const request = await interceptedRequest(`${environment.apiUrl}/dashboard`, 'jwt-test', 'en');
     expect(request?.headers.get('Authorization')).toBe('Bearer jwt-test');
     expect(request?.headers.get('Accept-Language')).toBe('en-US');
+  });
+
+  it('attaches the JWT to the university affiliation POST', async () => {
+    const request = await interceptedRequest(`${environment.apiUrl}/instituciones/universidades/42/unirse`, 'jwt-test', 'es', 'POST');
+    expect(request?.method).toBe('POST');
+    expect(request?.headers.get('Authorization')).toBe('Bearer jwt-test');
   });
 
   it('localizes public authentication requests without attaching the JWT', async () => {

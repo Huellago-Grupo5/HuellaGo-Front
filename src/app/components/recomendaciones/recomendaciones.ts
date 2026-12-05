@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, finalize, forkJoin, of, timeout } from 'rxjs';
 import { ConversionRecomendacion, GeneracionRecomendaciones, Recomendacion, RecomendacionCompletada } from '../../models/recomendacion.model';
@@ -23,6 +22,7 @@ export class Recomendaciones implements OnInit {
   refreshing = false;
   actionId: number | null = null;
   error = '';
+  generationUnavailable = false;
   retryAction: RetryAction = null;
   notice = '';
   search = '';
@@ -37,6 +37,7 @@ export class Recomendaciones implements OnInit {
   loadData(): void {
     this.loading = true;
     this.error = '';
+    this.generationUnavailable = false;
     this.retryAction = null;
     forkJoin({
       pending: this.api.pendientes().pipe(timeout({ first: 20000 }), catchError((error: unknown) => {
@@ -80,16 +81,19 @@ export class Recomendaciones implements OnInit {
     return this.recomendaciones.find((item) => item.prioridad?.toUpperCase() === 'ALTA') ?? null;
   }
 
-  setTab(tab: TabRecomendaciones): void { this.tab = tab; this.notice = ''; this.error = ''; this.selected = null; }
+  setTab(tab: TabRecomendaciones): void { this.tab = tab; this.notice = ''; this.error = ''; this.generationUnavailable = false; this.selected = null; }
 
   refreshRecommendations(): void {
     if (this.refreshing) return;
     this.refreshing = true;
     this.error = '';
+    this.generationUnavailable = false;
     this.retryAction = null;
     this.notice = '';
     this.generationDetails = null;
-    this.api.generar().pipe(timeout({ first: 90000 }), finalize(() => {
+    // Spring Boot cancels an Ollama request after 120 s. Leave a short margin
+    // for the backend to return its controlled 504 response to Angular.
+    this.api.generar().pipe(timeout({ first: 125000 }), finalize(() => {
       this.refreshing = false;
       this.cdr.markForCheck();
     })).subscribe({
@@ -99,7 +103,8 @@ export class Recomendaciones implements OnInit {
         this.loadData();
       },
       error: (error: unknown) => {
-        this.error = this.generationError(error);
+        this.error = '';
+        this.generationUnavailable = true;
         this.retryAction = 'generation';
         this.cdr.markForCheck();
       },
@@ -122,6 +127,7 @@ export class Recomendaciones implements OnInit {
     if (this.actionId !== null) return;
     this.actionId = id;
     this.error = '';
+    this.generationUnavailable = false;
     this.notice = '';
     this.api.convertirEnReto(id).pipe(timeout({ first: 20000 }), finalize(() => {
       this.actionId = null;
@@ -156,37 +162,17 @@ export class Recomendaciones implements OnInit {
     return category.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
-  private generationError(error: unknown): string {
-    const state = error instanceof HttpErrorResponse
-      ? (error.error as { estado?: string } | null)?.estado
-      : undefined;
-    const advice = 'Tus recomendaciones guardadas no se eliminaron. Puedes reintentar cuando el servicio esté disponible.';
-    switch (state) {
-      case 'OLLAMA_NO_DISPONIBLE':
-        return `Ollama no responde en localhost:11434. Comprueba que el servicio esté iniciado y tenga disponible el modelo qwen3:4b-instruct. ${advice}`;
-      case 'OLLAMA_TIEMPO_AGOTADO':
-        return `Ollama tardó demasiado en responder. No se guardó ninguna respuesta incompleta. ${advice}`;
-      case 'OLLAMA_ERROR_HTTP':
-        return `Ollama devolvió un error HTTP y la generación se detuvo sin guardar sugerencias nuevas. ${advice}`;
-      case 'OLLAMA_RESPUESTA_INVALIDA':
-        return `Ollama respondió, pero su contenido no pasó las validaciones y no se guardó. ${advice}`;
-      case 'PERSISTENCIA_NO_DISPONIBLE':
-        return `No se pudo guardar el resultado por un problema temporal de persistencia. No se reemplazaron las recomendaciones anteriores. ${advice}`;
-      default:
-        return this.api.errorMessage(error, `No se pudieron actualizar las recomendaciones. ${advice}`);
-    }
-  }
-
   private runAction<T>(id: number, request: import('rxjs').Observable<T>, success: string, fallback: string, after: () => void): void {
     this.actionId = id;
     this.error = '';
+    this.generationUnavailable = false;
     this.notice = '';
     request.pipe(timeout({ first: 20000 }), finalize(() => {
       this.actionId = null;
       this.cdr.markForCheck();
     })).subscribe({
       next: () => { this.notice = success; this.selected = null; after(); this.cdr.markForCheck(); },
-      error: (error: unknown) => { this.error = this.api.errorMessage(error, fallback); this.retryAction = null; this.cdr.markForCheck(); },
+      error: (error: unknown) => { this.error = this.api.errorMessage(error, fallback); this.generationUnavailable = false; this.retryAction = null; this.cdr.markForCheck(); },
     });
   }
 }

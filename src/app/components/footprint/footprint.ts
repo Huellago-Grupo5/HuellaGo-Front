@@ -39,12 +39,12 @@ export class Footprint implements OnInit {
       this.cdr.markForCheck();
     })).subscribe({
       next: () => {
-        this.successMessage = 'La nueva medición se guardó en tu historial.';
+        this.successMessage = 'footprint.recalculatedSuccess';
         this.load();
         this.cdr.markForCheck();
       },
       error: (error: unknown) => {
-        this.errorMessage = this.messageFrom(error, 'No se pudo recalcular la huella.');
+        this.errorMessage = this.messageFrom(error, 'footprint.recalculateError');
         this.cdr.markForCheck();
       },
     });
@@ -67,10 +67,10 @@ export class Footprint implements OnInit {
   habitText(category: string, name: string): string {
     const habit = this.habits.find((item) => this.api.normalize(item.categoriaNombre) === this.api.normalize(category)
       && this.api.normalize(item.nombre) === this.api.normalize(name));
-    if (!habit || habit.valor === null) return 'Sin registrar';
+    if (!habit || habit.valor === null) return 'footprint.notRecorded';
     if (this.api.normalize(name) === 'kmsemana') return this.appearance.format(Number(habit.valor), habit.unidad || 'km/semana');
-    if (['medio','vivienda','fuente','tipo','plasticos'].includes(this.api.normalize(name))) return habit.unidad ?? 'Registrado';
-    if (this.api.normalize(name) === 'reciclas') return Number(habit.valor) === 1 ? 'Sí reciclas' : 'No reciclas';
+    if (['medio','vivienda','fuente','tipo','plasticos'].includes(this.api.normalize(name))) return habit.unidad ?? 'footprint.recorded';
+    if (this.api.normalize(name) === 'reciclas') return Number(habit.valor) === 1 ? 'footprint.recycles' : 'footprint.doesNotRecycle';
     return `${habit.valor}${habit.unidad ? ` ${habit.unidad}` : ''}`;
   }
 
@@ -78,7 +78,7 @@ export class Footprint implements OnInit {
     const userId = this.tokens.getUserId();
     if (!userId) {
       this.loading = false;
-      this.errorMessage = 'No se pudo recuperar tu sesión.';
+      this.errorMessage = 'footprint.sessionUnavailable';
       this.cdr.markForCheck();
       return;
     }
@@ -102,7 +102,7 @@ export class Footprint implements OnInit {
         this.cdr.markForCheck();
       },
       error: (error: unknown) => {
-        this.errorMessage = this.messageFrom(error, 'No se pudo cargar el historial de huellas.');
+        this.errorMessage = this.messageFrom(error, 'footprint.historyError');
         this.cdr.markForCheck();
       },
     });

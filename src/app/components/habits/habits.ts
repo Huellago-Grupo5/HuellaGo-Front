@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { concatMap, finalize, from, Observable, timeout, toArray } from 'rxjs';
+import { concatMap, finalize, from, Observable, tap, timeout, toArray } from 'rxjs';
 import { ApiErrorResponse } from '../../models/api-error-response.model';
 import { HabitRecord } from '../../models/onboarding.model';
 import { OnboardingService } from '../../services/onboarding.service';
@@ -34,8 +34,10 @@ export class Habits implements OnInit {
   loaded = false;
   saving = false;
   errorMessage = '';
-  successMessage = '';
+  successMessageKey = '';
   saved = false;
+  measurementPending = false;
+  private habitsPersisted = false;
 
   constructor(private readonly api: OnboardingService) {}
 
@@ -69,8 +71,10 @@ export class Habits implements OnInit {
 
   save(): void {
     this.errorMessage = '';
-    this.successMessage = '';
+    this.successMessageKey = '';
     this.saved = false;
+    this.measurementPending = false;
+    this.habitsPersisted = false;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.errorMessage = 'Revisa los valores: kilómetros mayores que cero, días de 1 a 7 y al menos una persona.';
@@ -101,8 +105,7 @@ export class Habits implements OnInit {
       return !current || current.valor === null || Number(current.valor) !== value || this.api.normalize(current.unidad) !== this.api.normalize(unit);
     });
     if (!changed) {
-      this.successMessage = 'Tus hábitos ya tienen esos valores. No se creó una medición nueva.';
-      this.saved = true;
+      this.recalculateAfterSave();
       return;
     }
 
@@ -117,20 +120,59 @@ export class Habits implements OnInit {
     from(requests).pipe(
       concatMap((request) => request),
       toArray(),
+      tap((saved) => {
+        this.habits = this.habits.map((habit) => saved.find((row) => row.id === habit.id) ?? habit);
+        this.habitsPersisted = true;
+      }),
+      concatMap(() => this.api.recalculateFootprint()),
       timeout({ first: 20000 }),
       finalize(() => {
         this.saving = false;
         this.cdr.markForCheck();
       }),
     ).subscribe({
-      next: (saved) => {
-        this.habits = this.habits.map((habit) => saved.find((row) => row.id === habit.id) ?? habit);
-        this.successMessage = 'Tus cambios se guardaron. La medición de tu huella no se modificó.';
+      next: () => {
+        this.successMessageKey = 'habits.measurementUpdated';
         this.saved = true;
+        this.measurementPending = false;
         this.cdr.markForCheck();
       },
       error: (error: unknown) => {
-        this.errorMessage = this.messageFrom(error, 'No se pudieron guardar todos los cambios. Revisa tus datos e inténtalo de nuevo.');
+        if (this.habitsPersisted) {
+          this.saved = true;
+          this.measurementPending = true;
+          this.errorMessage = this.messageFrom(error, 'Tus hábitos se guardaron, pero no se pudo actualizar la huella. Puedes reintentar el cálculo.');
+        } else {
+          this.errorMessage = this.messageFrom(error, 'No se pudieron guardar todos los cambios. Revisa tus datos e inténtalo de nuevo.');
+        }
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  retryCalculation(): void {
+    if (this.saving) return;
+    this.errorMessage = '';
+    this.recalculateAfterSave();
+  }
+
+  private recalculateAfterSave(): void {
+    this.saving = true;
+    this.api.recalculateFootprint().pipe(timeout({ first: 20000 }), finalize(() => {
+      this.saving = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: () => {
+        this.successMessageKey = 'habits.measurementUpdatedWithoutChanges';
+        this.saved = true;
+        this.measurementPending = false;
+        this.errorMessage = '';
+        this.cdr.markForCheck();
+      },
+      error: (error: unknown) => {
+        this.saved = true;
+        this.measurementPending = true;
+        this.errorMessage = this.messageFrom(error, 'Tus hábitos están guardados, pero no se pudo actualizar la huella. Puedes reintentar el cálculo.');
         this.cdr.markForCheck();
       },
     });

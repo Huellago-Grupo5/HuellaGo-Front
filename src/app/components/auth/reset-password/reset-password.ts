@@ -22,11 +22,13 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 export class ResetPassword {
   private readonly fb = inject(FormBuilder);
   readonly form = this.fb.nonNullable.group({
+    codigo: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9_-]{43}$/)]],
     nuevaContrasena: ['', [Validators.required, securePassword]],
     confirmarContrasena: ['', Validators.required],
   }, { validators: passwordsMatch });
 
-  private token = '';
+  private codigo = '';
+  correo = '';
   loading = false;
   error = '';
   errorIsKey = false;
@@ -34,11 +36,19 @@ export class ResetPassword {
   invalidLink = false;
 
   constructor(route: ActivatedRoute, location: Location, private readonly auth: AuthService, private readonly router: Router) {
-    const candidate = route.snapshot.queryParamMap.get('token') ?? '';
-    this.invalidLink = !/^[A-Za-z0-9_-]{43}$/.test(candidate);
-    if (!this.invalidLink) this.token = candidate;
-    // Keep the one-time credential in memory only; remove it from browser history/address bar.
-    if (candidate) location.replaceState('/restablecer-contrasena');
+    const legacyLinkToken = route.snapshot.queryParamMap.get('token') ?? '';
+    this.correo = route.snapshot.queryParamMap.get('correo') ?? '';
+    // Keep legacy reset links usable during rollout; remove the one-time credential from the URL.
+    if (/^[A-Za-z0-9_-]{43}$/.test(legacyLinkToken)) {
+      this.codigo = legacyLinkToken;
+      this.form.controls.codigo.setValue(legacyLinkToken);
+      location.replaceState('/restablecer-contrasena');
+    } else if (legacyLinkToken) {
+      this.invalidLink = true;
+      location.replaceState('/restablecer-contrasena');
+    } else if (this.correo) {
+      location.replaceState(`/restablecer-contrasena?correo=${encodeURIComponent(this.correo)}`);
+    }
   }
 
   submit(): void {
@@ -49,10 +59,11 @@ export class ResetPassword {
     if (this.form.errors?.['passwordsMismatch']) { this.error = 'auth.passwordMismatch'; this.errorIsKey = true; return; }
 
     this.loading = true;
-    this.auth.resetPassword(this.token, this.form.controls.nuevaContrasena.value)
+    this.codigo = this.form.controls.codigo.value.trim();
+    this.auth.resetPassword(this.codigo, this.form.controls.nuevaContrasena.value, this.correo)
       .pipe(finalize(() => { this.loading = false; }))
       .subscribe({
-        next: () => { this.success = true; this.token = ''; this.form.reset(); },
+        next: () => { this.success = true; this.codigo = ''; this.form.reset(); },
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse) {
             const body = error.error as ApiErrorResponse | null;

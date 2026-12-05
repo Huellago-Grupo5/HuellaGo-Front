@@ -10,6 +10,12 @@
   line-height: 1.5;
 }
 
+.forgot-modal .forgot-email-label { display:block; margin:18px 0 7px; text-align:left; font-size:.9rem; font-weight:650; }
+.forgot-modal input { box-sizing:border-box; width:100%; min-height:44px; padding:10px 12px; border:1px solid #ccd8cf; border-radius:9px; font:inherit; }
+.forgot-modal input:focus { outline:3px solid #22c55e30; border-color:#19834b; }
+.forgot-modal .btn-primary,.forgot-modal .forgot-close { min-height:42px; margin:8px 4px 0; padding:9px 14px; border:0; border-radius:9px; cursor:pointer; font:inherit; }
+.forgot-modal .forgot-close { background:#edf5ef; color:#1b5f3c; }
+
 .visually-hidden {
   position: absolute;
   overflow: hidden;

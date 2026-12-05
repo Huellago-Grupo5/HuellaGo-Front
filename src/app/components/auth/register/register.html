@@ -98,7 +98,10 @@
           </button>
         </form>
 
-        <p class="auth-notice error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <p class="auth-notice error" role="alert" *ngIf="errorMessage || errorMessageKey">{{ errorMessage || (errorMessageKey | transloco) }}</p>
+        <button class="text-button" type="button" *ngIf="existingAccountEmail" (click)="continueToVerification()">
+          {{ 'auth.continueEmailVerification' | transloco }}
+        </button>
 
         <p class="bottom-link">
           {{ 'auth.hasAccount' | transloco }}

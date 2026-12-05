@@ -16,7 +16,7 @@
 
       <section class="load-failure" *ngIf="!loading && loadError" aria-live="polite">
         <h2>{{ 'onboarding.loadError' | transloco }}</h2>
-        <p>{{ errorMessage || ('onboarding.connection' | transloco) }}</p>
+        <p>{{ (errorMessage || 'onboarding.connection') | transloco }}</p>
         <button type="button" class="primary-btn" (click)="retryLoad()">{{ 'onboarding.retry' | transloco }}</button>
       </section>
 
@@ -95,7 +95,7 @@
         </section>
       </ng-container>
 
-      <p class="error-message" role="alert" *ngIf="errorMessage && !loadError">{{ errorMessage }}</p>
+      <p class="error-message" role="alert" *ngIf="errorMessage && !loadError">{{ errorMessage | transloco }}</p>
       <div class="navigation" *ngIf="!loading && !loadError && currentStep < 4">
         <button type="button" class="secondary-btn" (click)="previous()" [style.visibility]="currentStep === 0 ? 'hidden' : 'visible'" [disabled]="saving">{{ 'onboarding.previous' | transloco }}</button>
         <button type="button" class="primary-btn" (click)="next()" [disabled]="saving || objectives.length === 0 && currentStep === 0">

@@ -15,7 +15,7 @@ describe('RetosService REST contract', () => {
   });
   afterEach(() => http.verify());
 
-  it('reads available, personalized and active challenges from real routes', async () => {
+  it('reads available, personalized, active and completed challenges from real routes', async () => {
     const available = firstValueFrom(service.listAvailable());
     const first = http.expectOne(`${environment.apiUrl}/retos`);
     expect(first.request.method).toBe('GET'); first.flush([]); await available;
@@ -26,17 +26,28 @@ describe('RetosService REST contract', () => {
     const third = http.expectOne(`${environment.apiUrl}/retos-activos`);
     expect(third.request.method).toBe('GET'); third.flush([{ id: 7, retoId: 3, estado: 'activo', progreso: 25 }]);
     expect((await active)[0].progreso).toBe(25);
+    const completed = firstValueFrom(service.listCompleted());
+    const fourth = http.expectOne(`${environment.apiUrl}/retos/completados`);
+    expect(fourth.request.method).toBe('GET'); fourth.flush([{ id: 8, retoId: 4, estado: 'completado', progreso: 100, reto: { id: 4, titulo: 'Reto persistido' } }]);
+    expect((await completed)[0].reto?.titulo).toBe('Reto persistido');
   });
 
-  it('sends absolute percentage with PUT for individual and collective participation', async () => {
-    const individual = firstValueFrom(service.recordProgress(7, 55));
-    const first = http.expectOne(`${environment.apiUrl}/retos-activos/7/progreso`);
-    expect(first.request.method).toBe('PUT'); expect(first.request.body).toEqual({ progreso: 55 });
+  it('sends idempotent quantities with POST for individual and collective participation and reads their histories', async () => {
+    const individual = firstValueFrom(service.recordProgress(7, 5, 'key-individual'));
+    const first = http.expectOne(`${environment.apiUrl}/retos-activos/7/avances`);
+    expect(first.request.method).toBe('POST'); expect(first.request.body).toEqual({ cantidad: 5, claveSolicitud: 'key-individual' });
     first.flush({ id: 7, retoId: 3, estado: 'activo', progreso: 55 }); await individual;
-    const collective = firstValueFrom(service.recordCollectiveProgress(9, 60));
-    const second = http.expectOne(`${environment.apiUrl}/retos/colectivos/participaciones/9/progreso`);
-    expect(second.request.method).toBe('PUT'); expect(second.request.body).toEqual({ progreso: 60 });
-    second.flush({ id: 9, retoId: 4, estado: 'activo', progreso: 60 }); await collective;
+    const individualHistory = firstValueFrom(service.listProgress(7));
+    const second = http.expectOne(`${environment.apiUrl}/retos-activos/7/avances`);
+    second.flush([{ id: 2, cantidad: 5, registradoEn: '2026-12-03T10:00:00' }]);
+    expect((await individualHistory)[0].cantidad).toBe(5);
+    const collective = firstValueFrom(service.recordCollectiveProgress(9, 6, 'key-collective'));
+    const third = http.expectOne(`${environment.apiUrl}/retos/colectivos/participaciones/9/avances`);
+    expect(third.request.method).toBe('POST'); expect(third.request.body).toEqual({ cantidad: 6, claveSolicitud: 'key-collective' });
+    third.flush({ id: 9, retoId: 4, estado: 'activo', progreso: 60 }); await collective;
+    const collectiveHistory = firstValueFrom(service.listCollectiveProgress(9));
+    const fourth = http.expectOne(`${environment.apiUrl}/retos/colectivos/participaciones/9/avances`);
+    fourth.flush([]); expect(await collectiveHistory).toEqual([]);
   });
 
   it('uses accepted challenge and completion endpoints with participation identifiers', async () => {

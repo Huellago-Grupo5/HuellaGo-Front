@@ -12,6 +12,7 @@ import { AuthTokenService } from '../../services/auth-token.service';
 import { AppearanceService } from '../../services/appearance.service';
 import { VisualPreferences } from '../../models/profile-notification.model';
 import { AuthService } from '../../services/auth.service';
+import { InstitutionsService, InstitutionLink } from '../../services/institutions.service';
 
 @Component({
   selector: 'app-profile',
@@ -23,6 +24,7 @@ export class Profile implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   profile: UserProfile | null = null;
+  institutions: InstitutionLink[] = [];
   dashboard: DashboardSummary | null = null;
   loading = true;
   saving = false;
@@ -41,7 +43,9 @@ export class Profile implements OnInit {
   });
   constructor(private readonly api: ProfileNotificationService, private readonly data: OnboardingService,
     private readonly tokenStorage: AuthTokenService, private readonly router: Router,
-    private readonly appearance: AppearanceService, private readonly auth: AuthService) {}
+    private readonly appearance: AppearanceService, private readonly auth: AuthService,
+    private readonly institutionsApi: InstitutionsService) {}
+  get universityName(): string | null { return this.institutions.find(item => item.tipo === 'UNIVERSIDAD' && item.estado !== 'INACTIVA')?.nombre ?? null; }
 
   ngOnInit(): void { this.load(); }
 
@@ -70,6 +74,10 @@ export class Profile implements OnInit {
     this.api.getPrivacyPreference().pipe(timeout({ first: 15000 })).subscribe({
       next: value => { if (this.profile) this.profile = { ...this.profile, visibilidadComunidad: value.visibilidadComunidad }; this.cdr.markForCheck(); },
       error: () => { this.settingsError = true; this.cdr.markForCheck(); },
+    });
+    this.institutionsApi.mine().pipe(timeout({ first: 15000 })).subscribe({
+      next: values => { this.institutions = values; this.cdr.markForCheck(); },
+      error: () => { this.institutions = []; this.cdr.markForCheck(); },
     });
   }
 

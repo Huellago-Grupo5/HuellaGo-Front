@@ -1,7 +1,13 @@
 <div class="home-page">
   <header class="home-header">
     <a class="home-brand" routerLink="/" aria-label="HuellaGo"><img src="assets/images/Logo.png" alt="" /><span>HuellaGo</span></a>
-    <nav><a href="#inicio">{{ 'landing.home' | transloco }}</a><a href="#funciona">{{ 'landing.howItWorks' | transloco }}</a></nav>
+    <button class="mobile-menu-toggle" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-controls="home-navigation" [attr.aria-label]="(menuOpen ? 'landing.closeMenu' : 'landing.openMenu') | transloco"><span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span></button>
+    <nav id="home-navigation" [class.is-open]="menuOpen" [attr.aria-label]="'landing.navLabel' | transloco">
+      <a href="#inicio" (click)="closeMenu()">{{ 'landing.home' | transloco }}</a>
+      <a href="#funciones" (click)="closeMenu()">{{ 'landing.featuresNav' | transloco }}</a>
+      <a href="#funciona" (click)="closeMenu()">{{ 'landing.howItWorks' | transloco }}</a>
+      <a href="#instituciones" (click)="closeMenu()">{{ 'landing.institutionsNav' | transloco }}</a>
+    </nav>
     <div class="home-actions"><a class="sign-in" routerLink="/login">{{ 'auth.login' | transloco }}</a><a class="sign-up" routerLink="/registro">{{ 'auth.create' | transloco }}</a></div>
   </header>
 
@@ -17,13 +23,48 @@
       <div class="hero-art"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><img src="assets/images/Planeta.png" alt="" /></div>
     </section>
 
+    <section class="features" id="funciones" aria-labelledby="features-title">
+      <div class="section-title">
+        <span class="eyebrow">{{ 'landing.featuresEyebrow' | transloco }}</span>
+        <h2 id="features-title">{{ 'landing.featuresTitle' | transloco }}</h2>
+        <p>{{ 'landing.featuresIntro' | transloco }}</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">🌍</span><h3>{{ 'landing.featureFootprint' | transloco }}</h3><p>{{ 'landing.featureFootprintHelp' | transloco }}</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">♻️</span><h3>{{ 'landing.featureHabits' | transloco }}</h3><p>{{ 'landing.featureHabitsHelp' | transloco }}</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">🌱</span><h3>{{ 'landing.featureRecommendations' | transloco }}</h3><p>{{ 'landing.featureRecommendationsHelp' | transloco }}</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">🎯</span><h3>{{ 'landing.featureChallenges' | transloco }}</h3><p>{{ 'landing.featureChallengesHelp' | transloco }}</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">🍃</span><h3>{{ 'landing.featurePoints' | transloco }}</h3><p>{{ 'landing.featurePointsHelp' | transloco }}</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">🏅</span><h3>{{ 'landing.featureBadges' | transloco }}</h3><p>{{ 'landing.featureBadgesHelp' | transloco }}</p></article>
+        <article class="feature-card"><span class="feature-icon" aria-hidden="true">📊</span><h3>{{ 'landing.featureRanking' | transloco }}</h3><p>{{ 'landing.featureRankingHelp' | transloco }}</p></article>
+      </div>
+      <a class="features-cta" routerLink="/registro">{{ 'landing.exploreFeatures' | transloco }} <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="institutions-preview" id="instituciones" aria-labelledby="institutions-title">
+      <div class="institutions-copy">
+        <span class="eyebrow">{{ 'landing.institutionsEyebrow' | transloco }}</span>
+        <h2 id="institutions-title">{{ 'landing.institutionsTitle' | transloco }}</h2>
+        <p>{{ 'landing.institutionsIntro' | transloco }}</p>
+        <div class="institutions-actions">
+          <a class="secondary" routerLink="/registro">{{ 'landing.start' | transloco }}</a>
+        </div>
+      </div>
+      <div class="university-preview-card" aria-label="{{ 'landing.institutionsVisualLabel' | transloco }}">
+        <div class="university-preview-heading"><span aria-hidden="true">🏫</span><div><strong>{{ 'landing.institutionsVisualTitle' | transloco }}</strong><small>{{ 'landing.institutionsVisualSubtitle' | transloco }}</small></div></div>
+        <div class="university-preview-row"><span class="preview-symbol" aria-hidden="true">✓</span><div><strong>{{ 'landing.affiliationTitle' | transloco }}</strong><small>{{ 'landing.affiliationHelp' | transloco }}</small></div></div>
+        <div class="university-preview-row"><span class="preview-symbol" aria-hidden="true">↗</span><div><strong>{{ 'landing.universityRankingTitle' | transloco }}</strong><small>{{ 'landing.universityRankingHelp' | transloco }}</small></div></div>
+        <div class="university-preview-row"><span class="preview-symbol" aria-hidden="true">🍃</span><div><strong>{{ 'landing.universityPointsTitle' | transloco }}</strong><small>{{ 'landing.universityPointsHelp' | transloco }}</small></div></div>
+      </div>
+    </section>
+
     <section class="how" id="funciona">
       <div class="section-title"><span class="eyebrow">{{ 'landing.stepsEyebrow' | transloco }}</span><h2>{{ 'landing.stepsTitle' | transloco }}</h2><p>{{ 'landing.stepsIntro' | transloco }}</p></div>
       <div class="steps-grid">
-        <article><span class="step-icon">👤</span><small>01</small><h3>{{ 'landing.stepAccount' | transloco }}</h3><p>{{ 'landing.stepAccountHelp' | transloco }}</p></article>
-        <article><span class="step-icon">♻️</span><small>02</small><h3>{{ 'landing.stepHabits' | transloco }}</h3><p>{{ 'landing.stepHabitsHelp' | transloco }}</p></article>
-        <article><span class="step-icon">🌍</span><small>03</small><h3>{{ 'landing.stepMeasure' | transloco }}</h3><p>{{ 'landing.stepMeasureHelp' | transloco }}</p></article>
-        <article><span class="step-icon">🌿</span><small>04</small><h3>{{ 'landing.stepImprove' | transloco }}</h3><p>{{ 'landing.stepImproveHelp' | transloco }}</p></article>
+        <article><span class="step-icon" aria-hidden="true">👤</span><small>01</small><h3>{{ 'landing.stepAccount' | transloco }}</h3><p>{{ 'landing.stepAccountHelp' | transloco }}</p></article>
+        <article><span class="step-icon" aria-hidden="true">♻️</span><small>02</small><h3>{{ 'landing.stepHabits' | transloco }}</h3><p>{{ 'landing.stepHabitsHelp' | transloco }}</p></article>
+        <article><span class="step-icon" aria-hidden="true">🌍</span><small>03</small><h3>{{ 'landing.stepMeasure' | transloco }}</h3><p>{{ 'landing.stepMeasureHelp' | transloco }}</p></article>
+        <article><span class="step-icon" aria-hidden="true">🌿</span><small>04</small><h3>{{ 'landing.stepImprove' | transloco }}</h3><p>{{ 'landing.stepImproveHelp' | transloco }}</p></article>
       </div>
     </section>
 

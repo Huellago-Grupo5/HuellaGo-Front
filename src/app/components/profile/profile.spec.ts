@@ -7,6 +7,7 @@ import { AuthTokenService } from '../../services/auth-token.service';
 import { OnboardingService } from '../../services/onboarding.service';
 import { ProfileNotificationService } from '../../services/profile-notification.service';
 import { AppearanceService } from '../../services/appearance.service';
+import { InstitutionsService } from '../../services/institutions.service';
 import { Profile } from './profile';
 
 describe('Profile with the available backend contracts', () => {
@@ -15,6 +16,7 @@ describe('Profile with the available backend contracts', () => {
   };
   const dashboard = { getDashboard: vi.fn() };
   const auth = { requestPasswordRecovery: vi.fn() };
+  const institutions = { mine: vi.fn() };
   let component: Profile;
 
   beforeEach(async () => {
@@ -23,6 +25,7 @@ describe('Profile with the available backend contracts', () => {
     api.updateProfile.mockReset();
     dashboard.getDashboard.mockReset().mockReturnValue(of({ ecoPuntos: 8, huellaCarbonoActual: 2 }));
     auth.requestPasswordRecovery.mockReset();
+    institutions.mine.mockReset().mockReturnValue(of([]));
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule], declarations: [Profile],
       providers: [
@@ -31,6 +34,7 @@ describe('Profile with the available backend contracts', () => {
         { provide: AuthTokenService, useValue: { getUserId: () => 3, getEmail: () => 'ana@example.com' } },
         { provide: AppearanceService, useValue: { preferences: { tema: 'claro', unidades: 'metric' }, save: vi.fn().mockReturnValue(true) } },
         { provide: AuthService, useValue: auth },
+        { provide: InstitutionsService, useValue: institutions },
         { provide: Router, useValue: { navigate: vi.fn() } },
       ],
     }).overrideComponent(Profile, { set: { template: '' } }).compileComponents();

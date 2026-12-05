@@ -2,3 +2,10 @@
 .campaign-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:18px 0;padding:18px;background:#f4f8f5;border-radius:12px}.campaign-form h3{grid-column:1/-1}.campaign-form button{align-self:end;min-height:42px}
 @media(max-width:680px){.campaign-form{grid-template-columns:1fr}.campaign-form h3{grid-column:auto}}
 .metric-panel{min-width:0;padding:16px;border-radius:12px;background:#f4f8f5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metrics>div{display:grid;gap:5px;padding:12px;border-radius:9px;background:#fff}.metrics strong{color:#16834b;font-size:1.3rem}.metrics span{font-size:.82rem}.metric-panel table{width:100%;border-collapse:collapse}.metric-panel th,.metric-panel td{padding:8px;text-align:left;border-bottom:1px solid #dce7e0}.campaign-row{display:grid;gap:5px;padding:12px 0;border-bottom:1px solid #dce7e0}.campaign-row small{color:#6a786f}
+.university-ranking-table-wrap{width:100%;overflow-x:auto;border:1px solid #dce7e0;border-radius:12px}
+.university-ranking-table{width:100%;min-width:620px;border-collapse:collapse;background:#fff}
+.university-ranking-table th,.university-ranking-table td{padding:13px 16px;text-align:left;border-bottom:1px solid #e2ebe5}
+.university-ranking-table th{background:#f4f8f5;color:#405349;font-size:.88rem}
+.university-ranking-table tbody tr:hover{background:#f4f8f5}
+.university-ranking-table tbody tr.current-university{background:#eaf8ef}
+.university-ranking-table tbody tr.current-university strong,.university-ranking-table .university-points{color:#16834b}

@@ -1,17 +1,17 @@
 <main class="section-page">
   <section class="section-heading"><div><p class="eyebrow">{{ 'footprint.eyebrow' | transloco }}</p><h1>{{ 'footprint.title' | transloco }}</h1><p>{{ 'footprint.intro' | transloco }}</p></div><button class="primary-button" type="button" (click)="recalculate()" [disabled]="saving || loading">{{ (saving ? 'footprint.calculating' : 'footprint.recalculate') | transloco }}</button></section>
   <p class="state" *ngIf="loading">{{ 'footprint.loading' | transloco }}</p>
-  <p class="notice success" *ngIf="successMessage" role="status">{{ successMessage }}</p>
-  <p class="notice error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+  <p class="notice success" *ngIf="successMessage" role="status">{{ successMessage | transloco }}</p>
+  <p class="notice error" *ngIf="errorMessage" role="alert">{{ errorMessage | transloco }}</p>
   <ng-container *ngIf="!loading && latest as last">
     <section class="latest-card"><div><span class="latest-label">{{ 'footprint.last' | transloco }}</span><h2>{{ appearance.format(last.co2Total, last.unidad || 'kg CO₂e') }} <small>/ {{ last.periodo }}</small></h2><span class="impact">{{ 'badges.level' | transloco }} {{ last.nivelImpacto }}</span><p>{{ last.fechaCalculo | date:'medium' }}</p></div><img src="assets/images/hojacargando.png" [alt]="'footprint.leafImage' | transloco" /></section>
     <section class="profile-grid">
       <article class="content-card profile-card"><div class="card-heading"><div><p class="eyebrow">{{ 'footprint.profile' | transloco }}</p><h2>{{ 'footprint.habits' | transloco }}</h2></div><span class="progress-label">{{ profileProgress }}%</span></div><div class="progress-track"><span [style.width.%]="profileProgress"></span></div>
         <ul class="profile-list">
-          <li><span class="check" [class.done]="hasHabit('Transporte','medio') && hasHabit('Transporte','kmSemana')">✓</span><div><strong>{{ 'footprint.transport' | transloco }}</strong><small>{{ habitText('Transporte','medio') }} · {{ habitText('Transporte','kmSemana') }} · {{ habitText('Transporte','diasSemana') }}</small></div></li>
-          <li><span class="check" [class.done]="hasHabit('Energía','vivienda') && hasHabit('Energía','fuente')">✓</span><div><strong>{{ 'footprint.energy' | transloco }}</strong><small>{{ habitText('Energía','vivienda') }} · {{ habitText('Energía','personas') }} {{ 'footprint.people' | transloco }} · {{ habitText('Energía','fuente') }}</small></div></li>
-          <li><span class="check" [class.done]="hasHabit('Alimentación','tipo')">✓</span><div><strong>{{ 'footprint.food' | transloco }}</strong><small>{{ habitText('Alimentación','tipo') }}</small></div></li>
-          <li><span class="check" [class.done]="hasHabit('Residuos','plasticos') && hasHabit('Residuos','reciclas')">✓</span><div><strong>{{ 'footprint.waste' | transloco }}</strong><small>{{ 'footprint.plastic' | transloco }} {{ habitText('Residuos','plasticos') }} · {{ habitText('Residuos','reciclas') }}</small></div></li>
+          <li><span class="check" [class.done]="hasHabit('Transporte','medio') && hasHabit('Transporte','kmSemana')">✓</span><div><strong>{{ 'footprint.transport' | transloco }}</strong><small>{{ habitText('Transporte','medio') | transloco }} · {{ habitText('Transporte','kmSemana') | transloco }} · {{ habitText('Transporte','diasSemana') | transloco }}</small></div></li>
+          <li><span class="check" [class.done]="hasHabit('Energía','vivienda') && hasHabit('Energía','fuente')">✓</span><div><strong>{{ 'footprint.energy' | transloco }}</strong><small>{{ habitText('Energía','vivienda') | transloco }} · {{ habitText('Energía','personas') | transloco }} {{ 'footprint.people' | transloco }} · {{ habitText('Energía','fuente') | transloco }}</small></div></li>
+          <li><span class="check" [class.done]="hasHabit('Alimentación','tipo')">✓</span><div><strong>{{ 'footprint.food' | transloco }}</strong><small>{{ habitText('Alimentación','tipo') | transloco }}</small></div></li>
+          <li><span class="check" [class.done]="hasHabit('Residuos','plasticos') && hasHabit('Residuos','reciclas')">✓</span><div><strong>{{ 'footprint.waste' | transloco }}</strong><small>{{ 'footprint.plastic' | transloco }} {{ habitText('Residuos','plasticos') | transloco }} · {{ habitText('Residuos','reciclas') | transloco }}</small></div></li>
         </ul>
         <div class="objective-line"><strong>{{ 'footprint.objectives' | transloco }}</strong><span>{{ 'footprint.selected' | transloco:{ count: objectives.length } }}</span></div>
       </article>

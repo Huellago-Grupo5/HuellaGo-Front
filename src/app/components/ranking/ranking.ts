@@ -75,10 +75,10 @@ export class Ranking implements OnInit, OnDestroy {
   }
 
   get positionMessage(): string {
-    if (!this.ownParticipant) return 'Tu perfil no aparece entre los participantes visibles del ranking.';
-    if (this.ownParticipant.ecoPuntos === 0) return 'Completa retos para comenzar a sumar EcoPuntos.';
-    if (this.ownParticipant.posicion === 1) return '¡Vas en primer lugar! Sigue así.';
-    return '¡Sigue así, puedes subir más posiciones!';
+    if (!this.ownParticipant) return 'ranking.profileNotVisible';
+    if (this.ownParticipant.ecoPuntos === 0) return 'ranking.completeChallenges';
+    if (this.ownParticipant.posicion === 1) return 'ranking.firstPlace';
+    return 'ranking.keepGoing';
   }
 
   formatPoints(points: number): string { return new Intl.NumberFormat('es-PE').format(points); }

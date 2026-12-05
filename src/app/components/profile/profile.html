@@ -14,6 +14,7 @@
       <div class="avatar">{{ (profile.nombres || profile.correo).charAt(0).toUpperCase() }}</div>
       <h2>{{ profile.nombres && profile.apellidos ? profile.nombres + ' ' + profile.apellidos : ('profile.account' | transloco) }}</h2>
       <p class="email">{{ profile.correo }}</p>
+      <p class="hint" *ngIf="universityName"><strong>{{ 'profile.university' | transloco }}:</strong> {{ universityName }}</p>
       <p class="hint" *ngIf="!profile.nombres">{{ 'profile.detailsUnavailable' | transloco }}</p>
       <div class="stats">
         <article><strong>{{ profile.ecoPuntos ?? dashboard?.ecoPuntos ?? 0 }}</strong><span>{{ 'profile.ecoPoints' | transloco }}</span></article>

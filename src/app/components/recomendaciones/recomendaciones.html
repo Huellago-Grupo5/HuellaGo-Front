@@ -22,8 +22,8 @@
     <div *ngIf="generationDetails.datosFaltantes.length"><strong>{{ 'recommendations.missing' | transloco }}</strong><ul><li *ngFor="let field of generationDetails.datosFaltantes">{{ field }}</li></ul></div>
     <div *ngIf="generationDetails.advertencias.length"><strong>{{ 'recommendations.revision' | transloco }}</strong><ul><li *ngFor="let warning of generationDetails.advertencias">{{ warning }}</li></ul></div>
   </section>
-  <div class="notice error" role="alert" *ngIf="error">
-    <span>{{ error }}</span><button *ngIf="retryAction" type="button" (click)="retry()" [disabled]="loading || refreshing">{{ (retryAction === 'generation' ? 'recommendations.retryGeneration' : 'recommendations.retryLoad') | transloco }}</button>
+  <div class="notice error" role="alert" *ngIf="error || generationUnavailable">
+    <span>{{ generationUnavailable ? ('recommendations.generationUnavailable' | transloco) : error }}</span><button *ngIf="retryAction" type="button" (click)="retry()" [disabled]="loading || refreshing">{{ (retryAction === 'generation' ? 'recommendations.retryGeneration' : 'recommendations.retryLoad') | transloco }}</button>
   </div>
 
   <section class="tabs" [attr.aria-label]="'recommendations.title' | transloco">

@@ -7,6 +7,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Login } from './components/auth/login/login';
 import { Register } from './components/auth/register/register';
 import { ResetPassword } from './components/auth/reset-password/reset-password';
+import { VerifyEmail } from './components/auth/verify-email/verify-email';
 import { authInterceptor } from './interceptors/auth.interceptor';
 import { Home } from './components/home/home';
 import { TranslocoRootModule } from './i18n/transloco-root.module';
@@ -17,6 +18,7 @@ import { TranslocoRootModule } from './i18n/transloco-root.module';
     Login,
     Register,
     ResetPassword,
+    VerifyEmail,
     Home,
   ],
   imports: [
